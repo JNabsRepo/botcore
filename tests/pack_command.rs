@@ -335,7 +335,7 @@ fn open_checks_every_case_and_shows_the_sample_day() {
     );
     has(
         &t,
-        "Moment 2 of 3, Oct 1, 14:00:01.5 UTC The level went over 30. Proposal For review only.",
+        "Moment 2 of 3, Oct 1, 14:00:01.5 UTC The level went over 30. Proposal for review For review only.",
     );
     has(
         &t,
@@ -575,7 +575,7 @@ fn run_answers_from_the_persons_records_alone() {
     has(&t, "What it found The reading is above 30.");
     has(
         &t,
-        "Proposal for you to review For review only. Nothing was sent. The level is high.",
+        "Proposal for review For review only. Nothing was sent. The level is high.",
     );
     has(
         &t,
@@ -742,11 +742,11 @@ fn a_wrong_record_is_named_with_its_file_and_field() {
     );
     has(
         &with("note", json!("far too long to keep")),
-        "12 characters at most",
+        "up to 12 characters long",
     );
     has(
         &with("past", json!({"value":1})),
-        "In reading.json, the value for past is a group of fields. Nothing was saved. Use a list and try again.",
+        "In reading.json, the value for past is a group of named fields. Nothing was saved. Use a list and try again.",
     );
     has(
         &with("past", json!([{"value":1},{"value":true}])),
@@ -757,7 +757,7 @@ fn a_wrong_record_is_named_with_its_file_and_field() {
             "past",
             json!([{"value":1},{"value":1},{"value":1},{"value":1}]),
         ),
-        "past holds 4 items. It takes up to 3.",
+        "The past list in reading.json has 4 items. The limit is 3. Nothing was saved. Shorten the list and try again.",
     );
     has(
         &with("at", json!("Oct 1")),

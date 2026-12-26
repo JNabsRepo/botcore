@@ -379,7 +379,7 @@ Choose a task
   See saved versions              ./botcore --replay list --text
   See Replay commands             ./botcore --replay help
   Build your own bot              ./botcore --bot help
-  Open a pack you bought          ./botcore --pack help
+  See how to open a pack          ./botcore --pack help
   Watch two fictional events      ./botcore --practice
   Check the guides                ./botcore --check-guides
   Show this build's version       ./botcore --version

@@ -325,18 +325,18 @@ fn the_program_knows_every_page_the_front_page_links_to() {
     }
 }
 
-/// The Railway pages send people to a part of README that has the template's
-/// button. README has that part once railway.txt names the template, so the
-/// template is published and its name is set before anyone is told of it.
+/// README has the part with the template's button once railway.txt names the
+/// template. The Railway pages give the commands instead, so nothing in them
+/// waits for a template.
 #[test]
-fn the_railway_pages_name_the_part_with_the_button() {
-    for at in ["docs/RAILWAY.md", "LIMITS.md"] {
-        assert!(page(at).contains("under “Put it on Railway”"), "{at}");
-    }
+fn the_railway_pages_need_no_template() {
     let out = page("front-page/railway.txt")
         .lines()
         .any(|l| l.strip_prefix("template=").is_some_and(|t| !t.is_empty()));
     assert_eq!(page("README.md").contains("## Put it on Railway"), out);
+    for at in ["docs/RAILWAY.md", "LIMITS.md"] {
+        assert!(!page(at).contains("template"), "{at}");
+    }
 }
 
 /// The guide and the limits page use the owner's one Railway link, the one in
@@ -379,7 +379,7 @@ fn windows_gets_railways_program_in_a_window_that_runs_it() {
         before.contains("type `cmd`") && before.contains("Command Prompt"),
         "{before}"
     );
-    assert!(before.ends_with("```bat\n   "), "{before}");
+    assert!(before.ends_with("```bat\n"), "{before}");
     assert!(!before.contains("open PowerShell") && !line.contains("```powershell"));
 }
 

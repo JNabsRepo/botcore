@@ -30,7 +30,7 @@ fn reversal(decision: &Value) -> &'static str {
         "WAIT" => "A matching final could supply the missing evidence.",
         "REVIEW" => "Resolve the disagreement with an eligible, explicit replacement.",
         "YES" | "NO" => {
-            "A conflicting final triggers review. A verified correction can change the answer."
+            "Conflicting final reports call for a person to review them. A verified correction can change the answer."
         }
         _ => "Check for an acknowledged result first.",
     }
@@ -50,7 +50,7 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
     } else if h["state"] == "Stopped" || h["state"] == "Paused" {
         "Keep the recorded intent. Check outstanding work before changing it."
     } else {
-        "Verify the current generation and inspect the journal. No action is authorised by this note."
+        "Verify the active rule version and current generation, inspect the journal and check for unresolved deliveries."
     };
     let exclusions = d["excluded"].as_object().map_or_else(
         || "unknown".into(),
@@ -70,7 +70,10 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
                 })
                 .collect::<Vec<_>>()
                 .join(", ");
-            format!("{} observations, including {list}", m.len())
+            match m.len() {
+                0..=4 => list,
+                n => format!("{list} and {} more", n - 4),
+            }
         },
     );
     let compact = d.get("_prefix").is_some() || d.get("_basis").is_some();
@@ -79,7 +82,7 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
     } else if compact {
         let prior = watch::rule_text(&d["criterion"])?;
         format!(
-            "**{}** under {}. {prior}\n\nReason \x60{}\x60. {}",
+            "**{}** under rule version {}.\n\n{prior}\n\nReason — \x60{}\x60\n\n{}",
             id(&d["verdict"]),
             id(&d["revision"]),
             id(&d["reason"]),
@@ -101,7 +104,7 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
                 },
             );
         format!(
-            "**{}** under {}. {prior}\n\nReason \x60{}\x60. First qualifying value \x60{first}\x60. {}",
+            "**{}** under rule version {}.\n\n{prior}\n\nReason — \x60{}\x60\n\nFirst value that counted — \x60{first}\x60\n\n{}",
             id(&d["verdict"]),
             id(&d["revision"]),
             id(&d["reason"]),
@@ -115,7 +118,12 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
         String::new()
     } else if span["detail"] == "summary" {
         format!(
-            "Included references \x60{}\x60. Exclusions \x60{}\x60. Reference sample only. The full decision has {} included and {} excluded observations. Use decision.explain with a paged view to inspect all of them.",
+            "| Sample of report references | Reports |
+| --- | --- |
+| Counted | \x60{}\x60 |
+| Set aside | \x60{}\x60 |
+
+The full decision includes {} observations and excludes {}. Use \x60decision.explain\x60 to read all pages.",
             references(&d["used"]),
             exclusions,
             count(&span["used_total"]),
@@ -128,7 +136,7 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
         String::new()
     } else {
         format!(
-            "Decision \x60{}\x60 through Unix millisecond {}, sequence {}. {evidence}",
+            "Decision \x60{}\x60 covers evidence through Unix millisecond {}, sequence {}.\n\n{evidence}",
             id(&d["id"]),
             count(&d["minute"]),
             count(&d["seq"])
@@ -138,35 +146,40 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
     if !registry::valid_time(stamp) {
         return Err("INVALID_CLOCK".into());
     }
-    Ok(format!("# Your private practice watch
+    Ok(format!("# Your bot’s last answer
 
-Checked {stamp} with Bot Core {}. Verify live state before acting. This note grants no authority.
+Checked at {stamp} with Bot Core {}. This is a snapshot. Check the bot for changes before relying on it.
 
-## Active rule
+## The rule in use
 
 {rule}
 
-| Field | Last verified value |
-|---|---|
-| Project and revision | \x60{}\x60 · \x60{}\x60 |
-| Working draft differences | {} |
-| Clock and delivery | UTC · private local journal |
-| Run and generation | \x60{}\x60 · {} |
-| Desired and observed state | {} · {} |
-| Checkpoint | \x60{}\x60 |
-| Source backlog and undecided | {} · {} |
-| Pending effects, queued, unknown, held | {} · {} · {} · {} |
+| Your bot | At the last check |
+| --- | --- |
+| Name and active rule version | \x60{}\x60 · \x60{}\x60 |
+| Changes still in draft | {} |
+| Clock and record | UTC · private local journal |
+| Should be · Last seen | {} · {} |
 
-## Most recent acknowledged decision
+Draft changes don’t affect the active rule.
+
+## Last confirmed answer
 
 {answer}
 
+## Details for an assistant
+
+Check the bot itself before using this record. This note gives nobody permission to act.
+
+- Run and generation — \x60{}\x60 · {}
+- Checkpoint — \x60{}\x60
+- Source backlog · undecided — {} · {}
+- Outgoing messages, in order — pending {} · queued {} · unknown {} · held {}
+
 {anchor}
 
-## When you return
-
-Is this still the active revision and is any delivery unresolved? Check access.inspect, project.open, health.get and output.list first. {safe}
-",crate::version(),id(&open["project"]),id(&open["revision"]),references(&open["drift"]),id(&h["run"]),count(&h["generation"]),id(&h["desired"]),id(&h["state"]),id(&h["checkpoint"]),count(&work["source_backlog"]),count(&work["undecided"]),count(&h["pending_effects"]),count(&work["queued"]),count(&work["unknown"]),count(&work["held"])))
+Before resuming, check \x60access.inspect\x60, \x60project.open\x60, \x60health.get\x60 and \x60output.list\x60. {safe} This record grants no authority to make changes or send anything.
+",crate::version(),id(&open["project"]),id(&open["revision"]),references(&open["drift"]),id(&h["desired"]),id(&h["state"]),id(&h["run"]),count(&h["generation"]),id(&h["checkpoint"]),count(&work["source_backlog"]),count(&work["undecided"]),count(&h["pending_effects"]),count(&work["queued"]),count(&work["unknown"]),count(&work["held"])))
 }
 
 // Same ordering and cut as output.list(state=acknowledged). A rotation
@@ -545,12 +558,15 @@ pub fn check_notes(core: &Core, id: &str, dir: &Path) -> R {
                 .nth(2)
                 // Replay notes open "Read-only copy checked T" (a practice
                 // note "Read-only snapshot at T"); watch and team notes
-                // open "Checked T with …".
+                // open "Checked T with …" or "Checked at T with …".
                 .and_then(|l| {
                     l.strip_prefix("Read-only copy checked ")
                         .or_else(|| l.strip_prefix("Read-only snapshot at "))
                         .map(|l| l.split_once(" · ").unwrap_or((l, "")))
-                        .or_else(|| l.strip_prefix("Checked ")?.split_once(" with "))
+                        .or_else(|| {
+                            let l = l.strip_prefix("Checked ")?;
+                            l.strip_prefix("at ").unwrap_or(l).split_once(" with ")
+                        })
                 })
                 .map(|(stamp, _)| stamp.to_string())
             && registry::valid_time(&date)

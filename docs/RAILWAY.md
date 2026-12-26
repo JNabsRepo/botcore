@@ -2,7 +2,7 @@
 
 Use Railway to run Bot Core in your own Railway account while your computer is off. A separate program, `read-page`, can check one public page every hour while the service is awake. Bot Core gets the number and checks your rule. Neither program can text, email, buy or bet.
 
-You can make a bot for free on your computer or in your browser. See [README.md](../README.md). For the steps below, start with the template under “Put it on Railway” in [README.md](../README.md).
+For local setup, see [README.md](../README.md).
 
 **Tested** on Railway, Dec. 25, 2026. In one two-hour run from the repository, Bot Core started without fixes. The start command created our bots, `read-page` read a page hourly and the bots and answers survived further deploys.
 
@@ -25,39 +25,47 @@ We checked the plan details on Dec. 24, 2026. They can change.
 If you sign up here and pay Railway, Railway pays Sloppy Stakes a share. New to
 Railway? Use [our referral link](https://railway.com?referralCode=lqqChS).
 
+## Put it on Railway
+
+Get Railway's command line program. On a Mac or Linux, open Terminal and paste
+this. Then close Terminal and open it again.
+
+```sh
+bash <(curl -fsSL railway.com/install.sh)
+```
+
+On Windows, install the LTS version of [Node.js](https://nodejs.org) first.
+Then open the Start menu, type `cmd` and press Enter. Paste this in the
+Command Prompt window that opens. It may print warnings.
+
+```bat
+npm i -g @railway/cli
+```
+
+Type every `railway` line on this page in Command Prompt too. Windows, as it
+comes, may refuse them in PowerShell with “running scripts is disabled on this
+system”. Railway lists
+[other ways](https://docs.railway.com/cli) to install it.
+
+To use Railway, sign in with `railway login`. Run these commands in order.
+
+1. Create a project with `railway init`.
+2. Add Bot Core from GitHub with `railway add --repo JNabsRepo/botcore`.
+3. Add storage for your bots with `railway volume add --mount-path /root`.
+4. Create a public address with `railway domain`.
+
 ## Make a bot there
 
-First get your copy, with the steps in [README.md](../README.md). Then do this on
-your computer.
+Once you’ve set up Bot Core on Railway as shown above, run the following steps on your computer. For local setup, see [README.md](../README.md).
 
-1. Get Railway's command line program. On a Mac or Linux, open Terminal and paste
-   this. Then close Terminal and open it again.
-
-   ```sh
-   bash <(curl -fsSL railway.com/install.sh)
-   ```
-
-   On Windows, install the LTS version of [Node.js](https://nodejs.org) first.
-   Then open the Start menu, type `cmd` and press Enter. Paste this in the
-   Command Prompt window that opens. It may print warnings.
-
-   ```bat
-   npm i -g @railway/cli
-   ```
-
-   Type every `railway` line on this page in Command Prompt too. Windows, as it
-   comes, may refuse them in PowerShell with “running scripts is disabled on this
-   system”. Railway lists
-   [other ways](https://docs.railway.com/cli) to install it.
-
-2. Sign in, then choose your project and the service.
+1. Sign in, then choose your project and the service.
 
    ```sh
    railway login
    railway link
    ```
 
-3. Open a terminal inside your copy.
+2. Open a terminal inside your copy.
 
    ```sh
    railway ssh
@@ -67,7 +75,7 @@ your computer.
 
    You’re now typing on Railway. Use `botcore` wherever another page says `./botcore`. The commands here work the same from Windows, a Mac or Linux. Type `exit` to leave. Your bots stay on the service.
 
-4. Make a bot.
+3. Make a bot.
 
    ```sh
    botcore --bot new snow-bot Town-Office Friday snowfall at-least 5 inches
@@ -185,8 +193,7 @@ Keep a key your program needs in a Railway variable, never in the file.
 - **Did the last read work?** Everything the timer did is in the log. On your own
   computer, type `railway logs`. You should see `feed: finished`.
 - **Your bots are gone after a deploy.** Open `/health` on your address.
-  `keeps_bots_after_a_deploy` should be `true`. The template sets this up. If it's
-  `false`, [add a volume](https://docs.railway.com/volumes) to the service and
+  `keeps_bots_after_a_deploy` should be `true`. If it's `false`, [add a volume](https://docs.railway.com/volumes) to the service and
   give it the mount path `/root`.
 - **A bot isn't running after a restart.** Nothing is lost. Its next report
   starts it again.

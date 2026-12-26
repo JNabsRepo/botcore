@@ -155,7 +155,7 @@ fn one_line_makes_a_bot_and_one_line_tells_it_a_report() {
     );
     sam.sees(fix, "NO · TownOffice");
     sam.sees("check snow-bot", "NO · TownOffice");
-    sam.sees("record snow-bot", "Most recent acknowledged decision");
+    sam.sees("record snow-bot", "## Last confirmed answer");
     sam.sees("list", "snow-bot  Running");
     sam.refused("check", "./botcore --bot check snow-bot");
     sam.sees("stop snow-bot", "./botcore --bot start snow-bot");

@@ -99,7 +99,8 @@ fn say(id: &str, pairs: &[(&str, &str)]) -> String {
     let heading = !words.contains(['.', '?', ':']);
     for line in words.lines() {
         match paragraphs.last_mut() {
-            Some((false, p)) if !whole(line) && !heading => {
+            // A break after a whole sentence starts a new thought and stays.
+            Some((false, p)) if !whole(line) && !heading && !p.ends_with(['.', '?', ':']) => {
                 p.push(' ');
                 p.push_str(line);
             }
@@ -883,8 +884,10 @@ fn look(home: &Home, b: &Bundle, desk: &Desk, args: Value) -> R<Found> {
         if r["status"] == "error" {
             // The step may have said what's wrong with the records.
             if let Some(why) = rows(&r["reasons"]).first() {
-                let why = format!("{} Nothing was sent.", st(&why["message"]));
-                return Err(wrap(&why, 80));
+                return Err(say(
+                    "stopped",
+                    &[("reason", &wrap(st(&why["message"]), 80))],
+                ));
             }
             let code = rows(&r["attempts"])
                 .last()
@@ -933,6 +936,15 @@ fn look(home: &Home, b: &Bundle, desk: &Desk, args: Value) -> R<Found> {
     }
     Ok(found)
 }
+/// The heading over a proposal. When one side found no match, the queue line
+/// proposes nothing, so it gets its own heading.
+fn heading(id: &str, text: &str) -> String {
+    if text.starts_with("Unmatched in simulation.") {
+        say("unmatched", &[])
+    } else {
+        say(id, &[])
+    }
+}
 fn sample_day(home: &Home, b: &Bundle, out: Say) -> R<()> {
     let sample = b.part("sample");
     out(&say("K19", &[]))?;
@@ -975,7 +987,7 @@ fn sample_day(home: &Home, b: &Bundle, out: Say) -> R<()> {
             out(&say("K22", &[]))?;
         }
         for text in &found.proposals {
-            out(&say("K21", &[]))?;
+            out(&heading("K21", text))?;
             out(&wrap(text, 80))?;
         }
     }
@@ -1294,11 +1306,12 @@ fn own_records(home: &mut Home, b: &Bundle, own: Records, out: Say) -> R<()> {
     }
     tell("")?;
     for text in &found.proposals {
-        tell(&say("K32", &[]))?;
+        tell(&heading("K32", text))?;
         tell(&wrap(text, 80))?;
     }
     if found.asks {
-        tell(&say("K34", &[]))?;
+        let marked = found.lines.iter().filter(|l| l.starts_with("REVIEW "));
+        tell(&say(if marked.count() > 1 { "K34s" } else { "K34" }, &[]))?;
     }
     match waiting.as_slice() {
         [] if found.proposals.is_empty() && !found.asks => tell(&say("K33", &[]))?,

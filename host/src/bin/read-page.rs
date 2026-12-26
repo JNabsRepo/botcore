@@ -99,8 +99,8 @@ const SIZES: [&str; 9] = [
 /// Marks that point to a note, such as "* Estimated".
 const MARKS: [char; 7] = ['*', '†', '‡', '^', '¹', '²', '³'];
 /// Words that make a number less than the whole answer, when the page has no
-/// word for a finished one. These count after the number. A space at the end
-/// means the whole word.
+/// word for a finished one. These count after the number, in its own sentence. A
+/// space at the end means the whole word.
 const PARTS: [&str; 6] = [
     " partial",
     " incomplete ",
@@ -531,6 +531,22 @@ fn said(line: &str, these: &[&'static str]) -> Option<&'static str> {
     these.iter().copied().find(|this| line.contains(this))
 }
 
+/// The line as far as its first sentence goes. A full stop ends one only before a
+/// capital, so "6 in. or more" stays whole.
+fn sentence(line: &str) -> &str {
+    let end = line.char_indices().find(|&(at, c)| {
+        let more = &line[at + c.len_utf8()..];
+        match c {
+            '?' | '!' => more.is_empty() || more.starts_with(' '),
+            '.' => more
+                .strip_prefix(' ')
+                .is_some_and(|m| m.starts_with(char::is_uppercase)),
+            _ => false,
+        }
+    });
+    end.map_or(line, |(at, _)| &line[..at])
+}
+
 /// What takes a finished word back: more words or a mark on its line, or words
 /// that open the line below.
 fn doubt(line: &str, below: &str) -> Option<&'static str> {
@@ -648,7 +664,7 @@ fn find(text: &str, words: &str, last: &str, unit: &str) -> Result<Found, String
         (
             true,
             doubt(line, below)
-                .or_else(|| said(line, &PARTS))
+                .or_else(|| said(sentence(line), &PARTS))
                 .or_else(|| said(line, &SO_FAR))
                 .or_else(|| said(before, &SO_FAR))
                 .or_else(|| said(below, &SO_FAR).filter(|w| words_of(below).starts_with(w))),
@@ -1768,6 +1784,14 @@ mod tests {
             ("6 inches</p><p>Saturday snowfall: 2 inches so far", true),
             ("6 inches to 8 inches", false),
             ("6 inches or more", false),
+            ("6 inches, est. or more", false),
+            ("6 in. to 8 in.", false),
+            (
+                "6 inches of snow on Friday? Try this or write your own.",
+                true,
+            ),
+            ("6 inches. Snow and ice closed two roads.", true),
+            ("6 inches. The count may change.", false),
             ("6 inches (preliminary)", false),
             ("6 inches expected", false),
             ("6 inches*", false),

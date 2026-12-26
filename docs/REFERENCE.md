@@ -43,7 +43,8 @@ First use installs nothing.
 On Linux, run as an ordinary user on writable local storage with durable
 locks, hard links, atomic rename and directory sync. The base program needs
 no package manager or separate service. The whole test suite runs on Linux
-x86-64 GNU. The Windows program is tested in Wine.
+x86-64 GNU. The Windows program is tested on
+Windows 11.
 
 ## Commands for a named bot
 
@@ -68,8 +69,9 @@ command for JSON.
 
 ## Open a pack you bought
 
-Extract its ZIP first. Replace FOLDER with the folder you unzipped, such as
-`weather-highs`. On Windows, type `.\botcore.exe` instead of `./botcore`.
+Unzip the pack. In the commands below, replace FOLDER with the name of the folder
+you extracted, such as `weather-highs`. On Windows, use `.\botcore.exe` in place
+of `./botcore`.
 
 | Type this | What it does |
 |---|---|
@@ -81,9 +83,9 @@ The pack sees just the records this command gives it. It can't read your files
 or use the internet. Nothing is sent. You get a proposal to review if the bot
 makes one. It never places, changes or cancels an order.
 
-Bot Core opens a pack only if Sloppy Stakes signed it and its license file is in
-the folder. Each pack gets a private project in `botcore-packs` in your home
-folder.
+To open the pack, Bot Core must verify that Sloppy Stakes signed it and find its
+license file in the pack folder. Each pack has its own private project in
+`botcore-packs` in your home folder.
 
 ## Work with saved inputs
 

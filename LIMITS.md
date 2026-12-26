@@ -58,7 +58,7 @@ Leave Bot Core unchanged. A separate program can run the same `./botcore` lines 
 
 1. **Fetch the number.**
    - **One public page.** The separate `read-page` program reads one number every hour and tells the bot. It comes with the Windows, Linux and Mac downloads. [Let it read a web page every hour](docs/READ-PAGE.md) gives the commands. The reader’s window must stay open and the computer must stay awake.
-   - **On Railway.** The template provides a timer. See [Let it read a web page every hour](docs/RAILWAY.md#let-it-read-a-web-page-every-hour). The template is in README.md under “Put it on Railway”. Before giving someone [our referral link](https://railway.com?referralCode=lqqChS), explain that Railway pays Sloppy Stakes a share if they sign up through it and pay Railway.
+   - **On Railway.** Bot Core’s Railway setup includes a timer. See [Let it read a web page every hour](docs/RAILWAY.md#let-it-read-a-web-page-every-hour). Before giving someone [our referral link](https://railway.com?referralCode=lqqChS), explain that Railway pays Sloppy Stakes a share if they sign up through it and pay Railway.
    - **Other sources.** For pages that fill in later, a sum of several readings or a feed that requires a key, write the separate program for the person’s source if you can.
    - Write a program that reads one page or feed from the source named in the
      rule, takes out one number and runs `--bot tell NAME SOURCE NUMBER`. If the
@@ -145,6 +145,6 @@ Bot Core checks the local license file each time the pack opens or runs. It neve
 - Ask who the person trusts to report the number, and whether landing exactly on
   the number counts. Ask nothing else unless it changes the answer.
 - Say which lines you ran and which you only suggest.
-- Bot Core and `read-page` run on 64-bit Linux, Windows and a Mac. **Tested** on Linux and with the Windows program on Wine, which runs Windows programs on Linux. Windows and Mac programs are unsigned. Keep the computer’s protection on if a warning appears.
+- Bot Core runs on Linux, Windows and Mac. **Tested** on Linux and Windows 11. The Windows and Mac programs are unsigned. A computer may show a warning.
 - [AGENTS.md](AGENTS.md) has the rules for working on a person's bot, and
   [README.md](README.md) has the setup for each kind of computer.

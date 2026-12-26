@@ -6,7 +6,7 @@ Neither program can text, email, buy or bet. To add a separate message, see [Ste
 
 **Keep the reader’s window open and your computer awake.** It pauses during sleep and checks again when the computer wakes. A phone or chat can’t keep the reader running. To use another computer while yours is off, see [Bot Core on Railway](RAILWAY.md).
 
-**Tested** on Linux and with the Windows program on Wine, which runs Windows programs on Linux. The Windows and Mac programs are unsigned. If you see a warning, leave your computer’s protection on.
+**Tested** on Linux and Windows 11. The Windows and Mac programs are unsigned. If you see a warning, leave your computer’s protection on.
 
 ## Before you start
 

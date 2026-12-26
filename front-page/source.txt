@@ -177,8 +177,8 @@ If the chat can’t run programs, [use it in your browser](#use-it-in-your-brows
 Use a 64-bit Intel or AMD PC. No administrator password is needed. On a work PC, check permission first. If downloads are blocked, [use it in your browser](#use-it-in-your-browser).
 
 1. [Download the ZIP]({{address}}/archive/refs/heads/main.zip).
-2. In Downloads, right-click it. Choose **Extract All**, then **Extract**.
-3. Open the folder containing `botcore.exe`. It may appear as `botcore` with type Application.
+2. In Downloads, right-click the ZIP. Choose **Extract All**, then **Extract**.
+3. If you see another `botcore-main` folder, open it. Scroll past the folders to `botcore.exe`. If Windows hides extensions, look for `botcore` with **Application** in the Type column. The other `botcore` is for Linux.
 4. Click the folder’s address bar, type `powershell` and press Enter.
 5. Type this and press Enter.
 
@@ -190,7 +190,7 @@ You should see `Bot Core 0.1.0-rc.5` and a build ID. **On Windows, type
 `.\botcore.exe` wherever this page says `./botcore`.** The rest of each line is
 the same.
 
-The Windows program is unsigned. If Windows blocks it, leave your protection on. [Use it in your browser](#use-it-in-your-browser) or see [Linux inside Windows](docs/WINDOWS-LINUX.md).
+The Windows program is unsigned. Double-clicking it may bring up a blue “Windows protected your PC” warning, even if PowerShell showed none. Smart App Control can block it without offering a way to continue. Leave protection on. Choose **Don’t run** if offered. [Use it in your browser](#use-it-in-your-browser) or see [Linux inside Windows](docs/WINDOWS-LINUX.md).
 
 **Tested** on Windows 11.
 
@@ -554,7 +554,7 @@ Purchases require a buyer age 18 or older and a US or Canadian billing address. 
 | [Release Day](https://sloppystakes.co/kits/release-day) | US$39 | Check thresholds for the initial published figure against prices after fees. 40 made-up forecasts, 24 past misses and 48 cases |
 | [Contract Pairs](https://sloppystakes.co/kits/contract-pairs) | US$49 | Compare terms, prices, fees, transfer costs and time tied up for two listings. One made-up rate decision and 54 cases |
 | [All three bot packs](https://sloppystakes.co/kits/three-packs) | US$99 | Weather Highs, Release Day and Contract Pairs |
-| [Weather trap test](https://sloppystakes.co/kits/weather-trap-test), [Release trap test](https://sloppystakes.co/kits/release-trap-test) and [Contract trap test](https://sloppystakes.co/kits/same-bet-trap-test) | US$5 each or [US$10 for all three](https://sloppystakes.co/kits/all-trap-tests) | 12 cases per test for any bot, each with a near twin and a worked answer |
+| [Weather trap test](https://sloppystakes.co/kits/weather-trap-test), [Release trap test](https://sloppystakes.co/kits/release-trap-test) and [Contract trap test](https://sloppystakes.co/kits/same-bet-trap-test) | US$5 each or [US$10 for all three](https://sloppystakes.co/kits/all-trap-tests) | Each test includes 12 fictional traps and their twins. Each twin changes one fact and the answer. That’s 24 runs per test. |
 | [Bot blueprint kit](https://sloppystakes.co/kits/bot-blueprint-kit) | US$5 | Forms that turn a bot idea into a plan an AI chat can build from |
 | [Weather Bot Lab](https://sloppystakes.co/kits/weather-bot-lab/overview) | US$29 | 12 lessons, 24 exercises and worked answers about weather reports. Lesson one is free |
 
@@ -593,6 +593,8 @@ In this saved example, did the fictional North Pier Festival report exactly 10 a
 - [Create a watch](AUTHORING.md) for reports that arrive over time.
 - [Reference](docs/REFERENCE.md) covers every other command.
 - [Build from source](docs/BUILD.md) makes your own copy of the program.
+
+Bot Core is free. If it helped you build or check a bot, you can [support Sloppy Stakes](https://sloppystakes.co/support) with a one-time payment.
 
 ## Licence
 
