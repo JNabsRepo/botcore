@@ -174,7 +174,7 @@ Use a 64-bit Intel or AMD PC. No administrator password is needed. On a work PC,
 
 1. [Download the ZIP](https://github.com/JNabsRepo/botcore/archive/refs/heads/main.zip).
 2. In Downloads, right-click it. Choose **Extract All**, then **Extract**.
-3. Open the folder containing `botcore.exe`. It may appear as `botcore` with type Application. If you double-clicked it and the window closed, continue here.
+3. Open the folder containing `botcore.exe`. It may appear as `botcore` with type Application.
 4. Click the folder’s address bar, type `powershell` and press Enter.
 5. Type this and press Enter.
 
@@ -188,7 +188,7 @@ the same.
 
 The Windows program is unsigned. If Windows blocks it, leave your protection on. [Use it in your browser](#use-it-in-your-browser) or see [Linux inside Windows](docs/WINDOWS-LINUX.md).
 
-**Tested** with Wine, which runs Windows programs on Linux.
+**Tested** on Windows 11.
 
 ## Set it up on Linux or a Mac
 
