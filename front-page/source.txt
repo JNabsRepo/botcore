@@ -558,7 +558,7 @@ Purchases require a buyer age 18 or older and a US or Canadian billing address. 
 | [Bot blueprint kit](https://sloppystakes.co/kits/bot-blueprint-kit) | US$5 | Forms that turn a bot idea into a plan an AI chat can build from |
 | [Weather Bot Lab](https://sloppystakes.co/kits/weather-bot-lab/overview) | US$29 | 12 lessons, 24 exercises and worked answers about weather reports. Lesson one is free |
 
-Use the same purchase email for credits. With one trap test, the set costs US$5. With two, the third is free without checkout. A test counts US$5 toward its matching pack. Weather Bot Lab counts US$10 toward Weather Highs. The larger credit applies, one per pack. The three packs together cost at most US$99.
+Use the same purchase email for credits. With one trap test, the set costs US$5. With two, the third is free without checkout. A test counts US$5 toward its matching pack. Weather Bot Lab counts US$10 toward Weather Highs. The three packs cost US$99 when you buy them together. Bought one at a time, each pack you own takes 10% off the next one, up to 40%. The larger credit or discount applies, one per pack.
 
 ## If you're an AI assistant
 
