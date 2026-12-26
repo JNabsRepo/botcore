@@ -1,6 +1,9 @@
 //! `bc-kit`: start, build, check, test, document, sign and publish a Bot Core
 //! package from one typed Rust function. Everything runs locally and offline;
 //! nothing is uploaded, paid for or registered anywhere.
+#[allow(dead_code)]
+#[path = "../../src/platform.rs"]
+mod platform;
 #[path = "../../src/components/sandbox.rs"]
 mod sandbox;
 
@@ -1380,9 +1383,7 @@ fn keygen(args: &[String]) -> Res<ExitCode> {
         );
     }
     let mut seed = [0u8; 32];
-    fs::File::open("/dev/urandom")
-        .and_then(|mut f| f.read_exact(&mut seed))
-        .map_err(|e| Fail(format!("no system randomness: {e}")))?;
+    platform::entropy(&mut seed).map_err(|e| Fail(format!("no system randomness: {e}")))?;
     let key = SigningKey::from_bytes(&seed);
     let public = hex(key.verifying_key().as_bytes());
     let key_id = format!(

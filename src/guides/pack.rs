@@ -557,6 +557,22 @@ impl Home {
         }
         trouble(&code, &self.dir)
     }
+    /// Pins the keys that may sign our packs. A home set up by an earlier Bot
+    /// Core gets the ones added since.
+    fn trust(&self, place: &Place) -> R<()> {
+        let dir = self.core().join("publishers");
+        fs::create_dir_all(&dir).map_err(|e| cannot_save(&dir, &e))?;
+        for pin in &place.keys {
+            let mut doc = pin.clone();
+            let path = dir.join(st(&doc["key_id"]));
+            doc.as_object_mut().expect("a key").remove("key_id");
+            let bytes = doc.to_string().into_bytes();
+            if fs::read(&path).ok().as_ref() != Some(&bytes) {
+                fs::write(&path, bytes).map_err(|e| cannot_save(&dir, &e))?;
+            }
+        }
+        Ok(())
+    }
     /// Puts exactly these proofs in the home, or none.
     fn prove(&self, proofs: &BTreeMap<String, Value>) -> R<()> {
         let dir = self.core().join("entitlements");
@@ -685,7 +701,14 @@ impl Home {
     }
     /// Brings a home that was set up earlier in line with the folder, the
     /// license and this copy of Bot Core.
-    fn ready(&mut self, b: &Bundle, proofs: &BTreeMap<String, Value>, out: Say) -> R<()> {
+    fn ready(
+        &mut self,
+        b: &Bundle,
+        place: &Place,
+        proofs: &BTreeMap<String, Value>,
+        out: Say,
+    ) -> R<()> {
+        self.trust(place)?;
         self.prove(proofs)?;
         let mut replace = num(&self.state["used"]) >= RUNS;
         let mut again = BTreeSet::new();
@@ -832,18 +855,12 @@ fn fill_in(
         )
         .map_err(|e| home.trouble(e))?;
     fs::create_dir_all(core.join("files")).map_err(no)?;
-    fs::create_dir_all(core.join("publishers")).map_err(no)?;
     for f in &b.files {
         let to = core.join("files").join(alias(&f.package.manifest));
         fs::write(&to, &f.bytes).map_err(no)?;
         fs::write(format!("{}.sig", to.display()), &f.sig).map_err(no)?;
     }
-    for pin in &place.keys {
-        let mut doc = pin.clone();
-        let id = doc["key_id"].take();
-        doc.as_object_mut().expect("a key").remove("key_id");
-        fs::write(core.join("publishers").join(st(&id)), doc.to_string()).map_err(no)?;
-    }
+    home.trust(place)?;
     home.prove(proofs)?;
     out(&say("K17", &[]))?;
     home.projects(b, out)?;
@@ -1398,7 +1415,7 @@ pub fn run(args: &[String], place: &Place, out: Say, ask: Ask) -> R<()> {
     let mut home = match home {
         Some(mut home) => {
             _turn = lock(&b, place)?;
-            home.ready(&b, &proofs, out)?;
+            home.ready(&b, place, &proofs, out)?;
             home
         }
         None => {

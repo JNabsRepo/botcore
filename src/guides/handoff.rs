@@ -123,10 +123,13 @@ fn render(open: &Value, h: &Value, d: &Value) -> R<String> {
 | Counted | \x60{}\x60 |
 | Set aside | \x60{}\x60 |
 
-The full decision includes {} observations and excludes {}. Use \x60decision.explain\x60 to read all pages.",
+The full decision includes {} and excludes {}. Use \x60decision.explain\x60 to read all pages.",
             references(&d["used"]),
             exclusions,
-            count(&span["used_total"]),
+            match count(&span["used_total"]).as_str() {
+                "1" => "1 observation".to_owned(),
+                n => format!("{n} observations"),
+            },
             count(&span["excluded_total"])
         )
     } else {

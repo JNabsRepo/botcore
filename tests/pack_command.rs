@@ -558,6 +558,79 @@ fn a_new_license_for_the_same_edition_takes_over() {
     has(&x.ok("open level-watch"), "Moment 2 of 3");
 }
 
+/// Packs signed with the first key keep opening once a second one signs the
+/// new ones, in a home made before the second key too.
+#[test]
+fn packs_open_with_either_key() {
+    const LATER: &str = "sloppy-stakes-8899aabbccddeeff";
+    let by_later = |edition: u64| {
+        signed(
+            json!({"schema":"bc.entitlement/1","package":format!("{P}/level-watch"),"publisher":P,"edition":edition,"key_id":LATER}),
+            8,
+        )
+    };
+    let relicense = |x: &Bench, folder: &str| {
+        x.json(
+            &format!("{folder}/level-watch.license"),
+            &json!({"schema":"bc.license/1","name":"Level Watch","entitlements":[by_later(1)]}),
+        );
+    };
+    let mut x = Bench::new();
+    x.own();
+    x.ok("open level-watch");
+
+    // Before Bot Core knows the second key, its signature is a stranger's.
+    x.unzip("new-level-watch", "1.1.0");
+    let top = "new-level-watch/level-watch-1.1.0.bcpkg";
+    x.json(&format!("{top}.sig"), &signature(&watch("1.1.0"), 8, LATER));
+    has(
+        &x.no("open new-level-watch"),
+        "Someone other than Sloppy Stakes signed level-watch-1.1.0.bcpkg. Nothing ran.",
+    );
+
+    // The pack by the second key, a package it needs by the first.
+    x.place.keys.push(pin(8, LATER));
+    relicense(&x, "new-level-watch");
+    has(&x.ok("open new-level-watch"), "Moment 2 of 3");
+
+    // A new license by the second key, for the project the first key opened.
+    relicense(&x, "level-watch");
+    has(&x.ok("run level-watch"), "The reading is above 30.");
+    has(&x.ok("open level-watch"), "Moment 2 of 3");
+
+    // The second key's name on somebody else's signature.
+    x.json(&format!("{top}.sig"), &signature(&watch("1.1.0"), 7, LATER));
+    has(
+        &x.no("open new-level-watch"),
+        "no longer matches the file Sloppy Stakes signed. It may be damaged or changed. Nothing ran.",
+    );
+}
+
+/// The keys in the program are ours, whole and named after themselves.
+#[test]
+fn the_keys_that_ship_are_whole() {
+    let list: Value = serde_json::from_str(include_str!("../src/guides/pack-keys.json")).unwrap();
+    assert_eq!(list["schema"], "bc.pack-keys/1");
+    let keys = list["keys"].as_array().unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for k in keys {
+        let public = k["public_key"].as_str().unwrap();
+        let name = format!("{P}-{}", &botcore::hash(public.as_bytes())[..16]);
+        assert_eq!(k["key_id"], json!(name));
+        assert!(names.insert(name), "a key twice");
+        let bytes: Vec<u8> = (0..64)
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&public[i..i + 2], 16).unwrap())
+            .collect();
+        let bytes: [u8; 32] = bytes.try_into().unwrap();
+        assert!(ed25519_dalek::VerifyingKey::from_bytes(&bytes).is_ok_and(|k| !k.is_weak()));
+        assert_eq!(k["publisher"], P);
+        assert_eq!(k["revoked"], false);
+        assert_eq!(k["expires"], "2099-12-31T00:00:00.000000Z");
+        assert_eq!(k.as_object().unwrap().len(), 6, "nothing else about a key");
+    }
+}
+
 #[test]
 fn run_answers_from_the_persons_records_alone() {
     let x = Bench::new();

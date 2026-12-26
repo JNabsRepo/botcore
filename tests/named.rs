@@ -139,6 +139,7 @@ fn one_line_makes_a_bot_and_one_line_tells_it_a_report() {
     sam.sees("tell snow-bot NeighborBlog 8", "WAIT · TownOffice");
     sam.sees("tell snow-bot TownOffice 3 --draft", "TownOffice-1 (draft)");
     sam.sees("tell snow-bot townoffice 6 Inches", "YES · TownOffice");
+    sam.sees("record snow-bot", "includes 1 observation and excludes 2.");
     let (said, _) = sam.types("tell snow-bot TownOffice 4");
     assert!(said.contains("REVIEW · TownOffice"), "{said}");
     // The conflict comes with the command that settles it, ready to run.
@@ -156,6 +157,7 @@ fn one_line_makes_a_bot_and_one_line_tells_it_a_report() {
     sam.sees(fix, "NO · TownOffice");
     sam.sees("check snow-bot", "NO · TownOffice");
     sam.sees("record snow-bot", "## Last confirmed answer");
+    sam.sees("record snow-bot", "includes 2 observations and excludes 3.");
     sam.sees("list", "snow-bot  Running");
     sam.refused("check", "./botcore --bot check snow-bot");
     sam.sees("stop snow-bot", "./botcore --bot start snow-bot");

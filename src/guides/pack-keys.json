@@ -8,6 +8,14 @@
    "publisher": "sloppy-stakes",
    "revoked": false,
    "schema": "bc.publisher-key/1"
+  },
+  {
+   "expires": "2099-12-31T00:00:00.000000Z",
+   "key_id": "sloppy-stakes-3a1496c6dac5b575",
+   "public_key": "99b9ec4c920c8ce4f0892ce04eb856fef4de8df659582f146544e2aa51777fde",
+   "publisher": "sloppy-stakes",
+   "revoked": false,
+   "schema": "bc.publisher-key/1"
   }
  ]
 }
