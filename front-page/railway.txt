@@ -1,0 +1,10 @@
+# The two Railway links in README.md. After a change, run ./front-page/write.sh.
+# LIMITS.md and docs/RAILWAY.md have the referral link too. A test checks that
+# they use the same code.
+# template  the end of the published template's address, railway.com/deploy/...
+#           While it's empty, README.md doesn't mention Railway.
+# referral  the code at the end of the owner's link on
+#           https://railway.com/account/referrals. The page says these links pay
+#           Sloppy Stakes, so write.sh stops when there's a template and no code.
+template=
+referral=lqqChS

@@ -1,0 +1,6 @@
+target/
+/private/
+*.key
+*.redb
+.env*
+/vendor/

@@ -1,0 +1,794 @@
+{
+  "about": "Contract section 8: the four-node deadline team in the v0 shape",
+  "capabilities": [
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/rule-reader-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "v1",
+            "type": "bc.type/clause-set-1"
+          },
+          {
+            "port": "v2",
+            "type": "bc.type/clause-set-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "rule-reader",
+        "outputs": [
+          {
+            "port": "reviewed_deadlines_utc",
+            "type": "bc.type/reviewed-deadlines-1"
+          },
+          {
+            "port": "reviewed_evidence",
+            "type": "bc.type/evidence-set-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "clause-read",
+          "unsupported-clause"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "sloppy-stakes/rule-reader",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/rule-change-watcher-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "deadlines",
+            "type": "bc.type/reviewed-deadlines-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "rule-change-watcher",
+        "outputs": [
+          {
+            "cardinality": "optional",
+            "nullable": true,
+            "port": "changed_interval",
+            "type": "bc.type/interval-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "deadline-moved",
+          "no-change-known",
+          "missing-revision"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "sloppy-stakes/rule-change-watcher",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/same-bet-check-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "evidence",
+            "type": "bc.type/evidence-set-1"
+          },
+          {
+            "cardinality": "optional",
+            "nullable": true,
+            "port": "interval",
+            "type": "bc.type/interval-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "same-bet-check",
+        "outputs": [
+          {
+            "port": "decision",
+            "type": "bc.type/equivalence-decision-1"
+          },
+          {
+            "port": "limits",
+            "type": "bc.type/comparison-limits-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "deadlines-same",
+          "deadlines-differ",
+          "equivalence-unsupported"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "sloppy-stakes/same-bet-check",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/market-replay-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "decision",
+            "type": "bc.type/equivalence-decision-1"
+          },
+          {
+            "port": "limits",
+            "type": "bc.type/comparison-limits-1"
+          },
+          {
+            "port": "timeline",
+            "type": "bc.type/timeline-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "market-replay",
+        "outputs": [
+          {
+            "port": "report",
+            "type": "bc.type/replay-report-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "replayed"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "sloppy-stakes/market-replay",
+      "version": "1.0.0"
+    }
+  ],
+  "contract": "team-node-v1",
+  "draft": {
+    "free_only": true,
+    "project": "Deadlines",
+    "team": {
+      "cutoff": "2026-10-01T14:00:00.000000Z",
+      "effects": [
+        "project_preview"
+      ],
+      "forbidden": [
+        "external_write",
+        "payment",
+        "telemetry"
+      ],
+      "inputs": [
+        {
+          "name": "clauses_v1",
+          "type": "bc.type/clause-set-1"
+        },
+        {
+          "name": "clauses_v2",
+          "type": "bc.type/clause-set-1"
+        },
+        {
+          "name": "timeline",
+          "type": "bc.type/timeline-1"
+        }
+      ],
+      "mode": "replay",
+      "nodes": [
+        {
+          "config": {},
+          "id": "read",
+          "in": {
+            "v1": "input:clauses_v1",
+            "v2": "input:clauses_v2"
+          },
+          "use": {
+            "capability": "rule-reader",
+            "package": "sloppy-stakes/rule-reader",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "change",
+          "in": {
+            "deadlines": "read.reviewed_deadlines_utc"
+          },
+          "use": {
+            "capability": "rule-change-watcher",
+            "package": "sloppy-stakes/rule-change-watcher",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "equivalence",
+          "in": {
+            "evidence": "read.reviewed_evidence",
+            "interval": "change.changed_interval"
+          },
+          "use": {
+            "capability": "same-bet-check",
+            "package": "sloppy-stakes/same-bet-check",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "historical",
+          "in": {
+            "decision": "equivalence.decision",
+            "limits": "equivalence.limits",
+            "timeline": "input:timeline"
+          },
+          "optional": false,
+          "use": {
+            "capability": "market-replay",
+            "package": "sloppy-stakes/market-replay",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "from": "historical.report",
+          "name": "report"
+        }
+      ],
+      "policy": {
+        "on_missing_required": "incomplete",
+        "on_unlicensed": "refuse_affected_use",
+        "on_unsupported_clause": "review"
+      },
+      "purpose": "Explain changed deadlines using only permitted local files",
+      "schema": "bc.team/1"
+    },
+    "template": "team/1"
+  },
+  "expect": {
+    "ok": {
+      "effects": {
+        "allowed": [
+          "project_preview"
+        ],
+        "forbidden": [
+          "external_write",
+          "payment",
+          "telemetry"
+        ]
+      },
+      "fan_in": {
+        "change": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "deadlines"
+          ],
+          "required": [
+            "deadlines"
+          ],
+          "wait": "all_wired"
+        },
+        "equivalence": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "evidence",
+            "interval"
+          ],
+          "required": [
+            "evidence",
+            "interval"
+          ],
+          "wait": "all_wired"
+        },
+        "historical": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "decision",
+            "limits",
+            "timeline"
+          ],
+          "required": [
+            "decision",
+            "limits",
+            "timeline"
+          ],
+          "wait": "all_wired"
+        },
+        "read": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "v1",
+            "v2"
+          ],
+          "required": [
+            "v1",
+            "v2"
+          ],
+          "wait": "all_wired"
+        }
+      },
+      "graph_digest": "10926a604b3374e4c54519ed956f0f6c5339e8b9303a13b3275291e7dc6cc152",
+      "layers": [
+        [
+          "read"
+        ],
+        [
+          "change"
+        ],
+        [
+          "equivalence"
+        ],
+        [
+          "historical"
+        ]
+      ],
+      "order": [
+        "read",
+        "change",
+        "equivalence",
+        "historical"
+      ],
+      "plan": {
+        "budget": {
+          "calls_per_event": 4,
+          "input_bytes_per_event": 131072,
+          "nodes": 4,
+          "output_bytes_per_event": 32768,
+          "wall_ms_per_event": 8000
+        },
+        "cutoff": "2026-10-01T14:00:00.000000Z",
+        "effects": {
+          "allowed": [
+            "project_preview"
+          ],
+          "forbidden": [
+            "external_write",
+            "payment",
+            "telemetry"
+          ]
+        },
+        "graph_digest": "10926a604b3374e4c54519ed956f0f6c5339e8b9303a13b3275291e7dc6cc152",
+        "inputs": [
+          {
+            "cardinality": "one",
+            "classification": "fictional",
+            "currency": "none",
+            "name": "clauses_v1",
+            "nullable": false,
+            "purpose": "review",
+            "required": true,
+            "time_domain": "utc",
+            "type": "bc.type/clause-set-1",
+            "type_digest": null,
+            "unit": "none"
+          },
+          {
+            "cardinality": "one",
+            "classification": "fictional",
+            "currency": "none",
+            "name": "clauses_v2",
+            "nullable": false,
+            "purpose": "review",
+            "required": true,
+            "time_domain": "utc",
+            "type": "bc.type/clause-set-1",
+            "type_digest": null,
+            "unit": "none"
+          },
+          {
+            "cardinality": "one",
+            "classification": "fictional",
+            "currency": "none",
+            "name": "timeline",
+            "nullable": false,
+            "purpose": "review",
+            "required": true,
+            "time_domain": "utc",
+            "type": "bc.type/timeline-1",
+            "type_digest": null,
+            "unit": "none"
+          }
+        ],
+        "layers": [
+          [
+            "read"
+          ],
+          [
+            "change"
+          ],
+          [
+            "equivalence"
+          ],
+          [
+            "historical"
+          ]
+        ],
+        "mode": "replay",
+        "nodes": {
+          "change": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "deadlines"
+              ],
+              "required": [
+                "deadlines"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "deadlines": {
+                "from": "read.reviewed_deadlines_utc",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "changed_interval"
+            ],
+            "pin": {
+              "artifact_digest": "fc4206256917fc1d9981bfa219b7cb513a5242d8e148eeb75fbd1265a81957de",
+              "capability": "rule-change-watcher",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "cf63017dcebbe9f2ecc6567794e8c5abddb09b65552bce9f46c78d758d72a78a",
+              "free": true,
+              "kind": "builtin",
+              "package": "sloppy-stakes/rule-change-watcher",
+              "type_digests": {
+                "changed_interval": null,
+                "deadlines": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "equivalence": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "evidence",
+                "interval"
+              ],
+              "required": [
+                "evidence",
+                "interval"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "evidence": {
+                "from": "read.reviewed_evidence",
+                "required": true
+              },
+              "interval": {
+                "from": "change.changed_interval",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "decision",
+              "limits"
+            ],
+            "pin": {
+              "artifact_digest": "5538936a718e5f5d7dd7c9a6f7c7a5cb800f06fde921ecdd9199b140f17a2ff5",
+              "capability": "same-bet-check",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "dd5c92ea34f294c2525deae0ac968186ecffb900b78e875aa37ec30182f2b269",
+              "free": true,
+              "kind": "builtin",
+              "package": "sloppy-stakes/same-bet-check",
+              "type_digests": {
+                "decision": null,
+                "evidence": null,
+                "interval": null,
+                "limits": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "historical": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "decision",
+                "limits",
+                "timeline"
+              ],
+              "required": [
+                "decision",
+                "limits",
+                "timeline"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "decision": {
+                "from": "equivalence.decision",
+                "required": true
+              },
+              "limits": {
+                "from": "equivalence.limits",
+                "required": true
+              },
+              "timeline": {
+                "from": "input:timeline",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "report"
+            ],
+            "pin": {
+              "artifact_digest": "8b82977305c1e6230102368871cd24c0ce9937e7cd138cf97cd8049771091ccd",
+              "capability": "market-replay",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "103b0fa0c2d3c36a5f6aaf13606558dd4a57fc2c6d2a38890ae19005dbd4d110",
+              "free": true,
+              "kind": "builtin",
+              "package": "sloppy-stakes/market-replay",
+              "type_digests": {
+                "decision": null,
+                "limits": null,
+                "report": null,
+                "timeline": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "read": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "v1",
+                "v2"
+              ],
+              "required": [
+                "v1",
+                "v2"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "v1": {
+                "from": "input:clauses_v1",
+                "required": true
+              },
+              "v2": {
+                "from": "input:clauses_v2",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "reviewed_deadlines_utc",
+              "reviewed_evidence"
+            ],
+            "pin": {
+              "artifact_digest": "28ccfad99cd91eecfcccc9bd1f5d63faa1de555bd93ab875aa88c32304ac032a",
+              "capability": "rule-reader",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "960875e97886f488da49ebb236880bb2154ccc7a86cc1c2100a1899f17a8f5b9",
+              "free": true,
+              "kind": "builtin",
+              "package": "sloppy-stakes/rule-reader",
+              "type_digests": {
+                "reviewed_deadlines_utc": null,
+                "reviewed_evidence": null,
+                "v1": null,
+                "v2": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          }
+        },
+        "order": [
+          "read",
+          "change",
+          "equivalence",
+          "historical"
+        ],
+        "outputs": [
+          {
+            "from": "historical.report",
+            "name": "report",
+            "required": true
+          }
+        ],
+        "plan_digest": "335588b9a48571fcc6af5ab40da7fa17b851b1c6ddd46c274fff7b4be349808c",
+        "policy": {
+          "on_missing_required": "incomplete",
+          "on_unlicensed": "refuse_affected_use",
+          "on_unsupported_clause": "review"
+        },
+        "profile": {
+          "concurrency": 4,
+          "max_depth": 8,
+          "max_fanout": 8,
+          "max_inputs": 16,
+          "max_nodes": 16,
+          "name": "standard",
+          "queue_bound": 32
+        },
+        "schema": "bc.team-plan/1",
+        "team_digest": "ab9e4eb2535206ae20263544f31842bef97385358344284b7d331d449ede8405",
+        "writes": [
+          "bc.team-run/1",
+          "bc.node-receipt/1",
+          "bc.effect-intent/1"
+        ]
+      },
+      "plan_digest": "335588b9a48571fcc6af5ab40da7fa17b851b1c6ddd46c274fff7b4be349808c",
+      "team_digest": "ab9e4eb2535206ae20263544f31842bef97385358344284b7d331d449ede8405"
+    }
+  },
+  "name": "deadline-team",
+  "schema": "bc.team-fixture/1"
+}

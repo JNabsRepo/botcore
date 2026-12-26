@@ -1,0 +1,58 @@
+{
+  "schema": "bc.package/1",
+  "publisher": "example-club-tools",
+  "id": "quorum-keeper",
+  "version": "1.0.0",
+  "edition": 1,
+  "name": "Quorum keeper",
+  "summary": "Says whether a meeting had quorum and how many meetings in a row have missed it.",
+  "host": {"api": 1, "core": {"min": "0.1.0-rc.5", "max": "0.2.0"}},
+  "parts": [
+    {"name": "cases", "role": "test-pack", "file": "cases.json"},
+    {"name": "tutor", "role": "tutor", "file": "tutor.md"},
+    {"name": "terms", "role": "terms", "file": "TERMS.md"}
+  ],
+  "types": [
+    {"schema": "bc.type-schema/1", "id": "example-club-tools.type/meeting-1",
+     "shape": {"kind": "object", "fields": {
+       "present": {"kind": "integer", "min": 0, "max": 100000},
+       "members": {"kind": "integer", "min": 0, "max": 100000},
+       "held_at": {"kind": "time"}}}},
+    {"schema": "bc.type-schema/1", "id": "example-club-tools.type/rule-1",
+     "shape": {"kind": "object", "fields": {"quorum_percent": {"kind": "integer", "min": 1, "max": 100, "default": 50, "description": "Share of members, in percent, who must be present for quorum."}}}}
+  ],
+  "capabilities": [
+    {
+      "schema": "bc.capability/2",
+      "name": "quorum",
+      "version": "1.0.0",
+      "execution": {"kind": "module", "part": "module"},
+      "inputs": [{"port": "meeting", "type": "example-club-tools.type/meeting-1"}],
+      "outputs": [
+        {"port": "quorum", "type": "bc.type/flag-1"},
+        {"port": "missed_in_a_row", "type": "bc.type/count-1", "unit": "meetings"},
+        {"port": "alert", "type": "bc.type/summary-1", "nullable": true}
+      ],
+      "config": {"type": "example-club-tools.type/rule-1"},
+      "reasons": ["quorum-met", "quorum-missed", "no-members", "out-of-order"],
+      "state": {"bytes": 256, "migrates_from": []},
+      "permissions": [
+        {"action": "read", "resource": "node-inputs"},
+        {"action": "read", "resource": "node-state"},
+        {"action": "propose", "resource": "node-outputs"},
+        {"action": "propose", "resource": "node-state"}
+      ],
+      "limits": {"input_bytes": 4096, "output_bytes": 2048, "state_bytes": 256, "wall_ms": 1000, "memory_mib": 32},
+      "effects": []
+    }
+  ],
+  "rights": {"access": "licensed", "use": "personal-local", "redistribution": false, "terms": "terms"},
+  "explanation": {
+    "does": "Compares attendance with the quorum rule you set and keeps a count of meetings in a row without quorum.",
+    "cannot": ["Take attendance", "Read a club's constitution", "Notify anyone"]
+  },
+  "evaluation": {"suite": "cases"},
+  "rollback": {"to": "prior-binding", "state": "retained"},
+  "support": {"route": "Example only: the Bot Core author kit documentation.", "boundary": "Fictional worked example for local use."},
+  "isolation": "trusted-same-user"
+}

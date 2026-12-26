@@ -1,0 +1,29 @@
+[package]
+name="bc-kit"
+version="0.1.0-rc.5"
+edition="2024"
+rust-version="1.91"
+license = "Apache-2.0"
+publish = false
+description="Bot Core author kit: typed Rust capabilities, package building and conformance"
+[lib]
+name="bc_kit"
+path="src/lib.rs"
+[[bin]]
+name="bc-kit"
+path="src/main.rs"
+required-features=["command"]
+[features]
+# The bc-kit command. A package that links this crate turns it off.
+default=["command"]
+command=["dep:wasmi"]
+[dependencies]
+serde="=1.0.228"
+serde_json="=1.0.145"
+sha2={version="=0.10.9",default-features=false,features=["force-soft"]}
+ed25519-dalek={version="=2.2.0",default-features=false}
+wasmi={version="=2.0.6",default-features=false,optional=true,features=["std","stable","validate","portable-dispatch","extra-checks","deterministic"]}
+[profile.release]
+strip=true
+# The kit is its own workspace: it shares source with Core by path, not by crate.
+[workspace]

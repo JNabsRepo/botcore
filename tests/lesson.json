@@ -1,0 +1,8 @@
+{
+ "product":"book-drive","publisher":"local-library","version":"1.0.1","edition":1,"tutor_revision":1,
+ "source":"fiction","revision":"trial-1","reviewed_at":"2026-12-18T20:00:00.000000Z","review":"4fe55611b54ba19a11aadc98a314618156ffd9ef1294a2f4b370a693215d65f0",
+ "access":"free","terms":"Private synthetic rehearsal only. No transfer.",
+ "lesson":"Which finals reached the ledger by minute 6? Move D from 7 to 6 on a copy and compare.",
+ "vectors":{"schema":"ss.replay.vectors/1","cases":[
+ {"id":"delivery","cutoff":6,"rule":{"version":"books-v1","source":"Depot","measure":"books","event":"Drive","comparison":"at-least","target":47},
+ "reports":[{"id":"A","source":"Depot","measure":"books","event":"Drive","published":2,"received":6,"value":47,"status":"final"},{"id":"D","source":"Depot","measure":"books","event":"Drive","published":3,"received":7,"value":46,"status":"final"}]}]}}

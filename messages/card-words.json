@@ -1,0 +1,75 @@
+{
+  "schema": "bc.card-words/1",
+  "note": "Words for the evidence card, shared by the Bot Core terminal and the Market Replay page. From the design brief's evidence card section. The engine's verdicts and dispositions decide which line is used; these words never change an answer.",
+  "labels": {
+    "NorthPier-Day1": "North Pier Festival, day 1 (fictional)"
+  },
+  "comparison": {
+    "exactly": "exactly",
+    "at-least": "at least",
+    "more-than": "more than",
+    "at-most": "at most",
+    "less-than": "less than"
+  },
+  "question": "Did {source} report {comparison} {target_with_unit} by minute {cutoff}?",
+  "field_line": "{source} · {measure} · {comparison} {target} · by minute {cutoff}",
+  "final_fact": {
+    "one": "{source} reported {value_with_unit}.",
+    "many": "All {n} finals from {source} give the same value, {value_with_unit}."
+  },
+  "reason": {
+    "YES": "{final_fact} That meets the rule of {comparison} {target_with_unit}.",
+    "NO": "{final_fact} That misses the rule of {comparison} {target_with_unit}.",
+    "WAIT": "No matching final from {source} arrived by minute {cutoff}.",
+    "REVIEW-conflict": "The finals from {source} disagree ({values_with_units}). A person decides.",
+    "REVIEW-record": "{defects} A person decides."
+  },
+  "defect": {
+    "clock": "{report_id} has a problem with its publication time.",
+    "reused-id": "{report_id} has a problem with its report ID."
+  },
+  "change": {
+    "YES": "No variation could be checked. Try changing one fact on a copy.",
+    "NO": "No variation could be checked. Try changing one fact on a copy.",
+    "WAIT": "A matching final received by minute {cutoff} could settle the question. Try a later cutoff on a copy to include later reports.",
+    "REVIEW-conflict": "Check the original reports. If one corrects another, record the correction on a copy and check again.",
+    "REVIEW-record": "Verify {field} against the original. Correct a copy and check again."
+  },
+  "check": {
+    "note": "What could change a YES or NO. Each check changes one thing on an in-memory copy and runs the engine again. Only checks that ran are shown, in this order, one sentence per line.",
+    "final": {
+      "changed": "If another final from {source} reported {other_value} and arrived by minute {cutoff}, the answer would be {answer}.",
+      "same": "If another final from {source} reported {other_value} and arrived by minute {cutoff}, the answer would still be {answer}."
+    },
+    "target": {
+      "changed": "Changing the rule from {comparison} {target} to {comparison} {new_target} would make the answer {answer}.",
+      "same": "Changing the rule from {comparison} {target} to {comparison} {new_target} would leave the answer at {answer}."
+    },
+    "comparison": {
+      "changed": "With {other_comparison} {target} instead of {comparison} {target}, the answer would be {answer}.",
+      "same": "With {other_comparison} {target} instead of {comparison} {target}, the answer would still be {answer}."
+    },
+    "review": "A person decides."
+  },
+  "defect_field": {
+    "clock": "the publication time",
+    "reused-id": "the report ID"
+  },
+  "row": "{id}  {source} · {value_with_unit} · {status} · received minute {received}",
+  "row_unread": "{id}  Received minute {received}",
+  "row_copy": "{id}",
+  "disposition": {
+    "candidate": "Counted.",
+    "source": "Set aside. The rule names {required_source}.",
+    "event": "Set aside. This report covers {actual_event}. The rule names {required_event}.",
+    "measure": "Set aside. This measures {actual_measure}. The rule asks for {required_measure}.",
+    "draft": "Set aside. The rule needs a final report.",
+    "replaced": "Replaced by correction {replacement_id}.",
+    "replaced-unnamed": "Replaced by a correction.",
+    "late": "Unread. It arrived after minute {cutoff}.",
+    "duplicate": "Exact copy. Read once.",
+    "clock": "Record problem. Published at minute {published}, after receipt at minute {received}.",
+    "reused-id": "Record problem. Two different reports use ID {id}."
+  },
+  "no_reports": "No reports."
+}

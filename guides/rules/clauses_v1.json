@@ -1,0 +1,82 @@
+{
+ "type": "sloppy-stakes.type/clause-set-1",
+ "snapshot": "terms-v1",
+ "known_at": "2026-09-30T12:00:00.000000Z",
+ "classification": "fictional",
+ "documents": [
+  {
+   "contract": "a",
+   "label": "Contract A",
+   "venue": "fictional-venue-a",
+   "revision": "a-v1",
+   "published_at": "2026-09-30T12:00:00.000000Z",
+   "effective_at": "2026-09-30T12:00:00.000000Z",
+   "source": {
+    "id": "terms-a-v1",
+    "sha256": "c99b861922c5b0ae8a2068f14f446caffb3c641f37ae2f8fda8a8ecc7cb5b501"
+   },
+   "text": "Contract A (fictional, educational). Will the Gull Harbour lantern regatta start before the close? Trading closes at 17:00 UTC on 1 October 2026. The regatta counts as started if the first lantern boat crosses the line at or before the closing instant. Resolution source: the fictional Gull Harbour Office log.",
+   "clauses": [
+    {
+     "id": "a-headline",
+     "kind": "headline",
+     "excerpt": "Will the Gull Harbour lantern regatta start before the close?"
+    },
+    {
+     "id": "a-close",
+     "kind": "closing_deadline",
+     "excerpt": "Trading closes at 17:00 UTC on 1 October 2026.",
+     "mapping": {
+      "instant": "2026-10-01T17:00:00Z",
+      "comparator": "at_or_before"
+     }
+    },
+    {
+     "id": "a-source",
+     "kind": "resolution_source",
+     "excerpt": "Resolution source: the fictional Gull Harbour Office log.",
+     "mapping": {
+      "source": "gull-harbour-office-log"
+     }
+    }
+   ]
+  },
+  {
+   "contract": "b",
+   "label": "Contract B",
+   "venue": "fictional-venue-b",
+   "revision": "b-v1",
+   "published_at": "2026-09-30T12:00:00.000000Z",
+   "effective_at": "2026-09-30T12:00:00.000000Z",
+   "source": {
+    "id": "terms-b-v1",
+    "sha256": "147f2476c451781821a07ca04eb66b3e2a8b916660a33f3d22b2e28c39fb4fcd"
+   },
+   "text": "Contract B (fictional, educational). Will the Gull Harbour lantern regatta start before the close? Trading closes at 17:00 UTC on 1 October 2026. The regatta counts as started if the first lantern boat crosses the line at or before the closing instant. Resolution source: the fictional Gull Harbour Office log.",
+   "clauses": [
+    {
+     "id": "b-headline",
+     "kind": "headline",
+     "excerpt": "Will the Gull Harbour lantern regatta start before the close?"
+    },
+    {
+     "id": "b-close",
+     "kind": "closing_deadline",
+     "excerpt": "Trading closes at 17:00 UTC on 1 October 2026.",
+     "mapping": {
+      "instant": "2026-10-01T17:00:00Z",
+      "comparator": "at_or_before"
+     }
+    },
+    {
+     "id": "b-source",
+     "kind": "resolution_source",
+     "excerpt": "Resolution source: the fictional Gull Harbour Office log.",
+     "mapping": {
+      "source": "gull-harbour-office-log"
+     }
+    }
+   ]
+  }
+ ]
+}

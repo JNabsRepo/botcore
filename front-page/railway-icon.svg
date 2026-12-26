@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">Bot Core</title>
+<rect width="64" height="64" rx="13" fill="#191c1b"/>
+<g fill="none" stroke="#fbf7ed" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<path d="M9 32h14m13-5 7-7h7M36 37l7 7h7M32 22V12m0 30v10"/>
+<circle cx="32" cy="32" r="10"/>
+</g>
+<g fill="#fbf7ed"><circle cx="32" cy="11" r="4"/><circle cx="32" cy="53" r="4"/><circle cx="51" cy="20" r="4"/><circle cx="51" cy="44" r="4"/></g>
+<circle cx="32" cy="32" r="5" fill="#f47840"/>
+</svg>

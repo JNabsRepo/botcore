@@ -1,0 +1,98 @@
+system.discover	SystemDiscover	/v1/system.discover	bc_system_discover	D	Q	goal?:text, free_only?:bool	capabilities:[capability], templates:[text], roots:[alias], defaults:object, scenario:object, sequence:[id], warning:text, authoring?:object, onboarding?:object
+system.describe	SystemDescribe	/v1/system.describe	bc_system_describe	D	Q	operation:id, api:n	op:id, variant:text, api:n, summary:text, path:text, tool:text, schema:object, examples:[object], result:object, error:object, response:object, scope:text, retry:text, profile:text, available:bool, limits:object, paging?:object, binding?:object
+access.bootstrap	AccessBootstrap	/v1/access.bootstrap	bc_access_bootstrap	O	A	root:alias, policy:ref	workspace:id, owner:id, audit:ref
+access.inspect	AccessInspect	/v1/access.inspect	bc_access_inspect	R	Q	subject?:id, operation?:id	grants:[id], grant:?object, limits:object, withheld:[ref], policy_rev:rev
+access.change	AccessChange	/v1/access.change	bc_access_change	O	P	subject:id, change:change, reason:text	grant:id, policy_rev:rev
+access.revoke	AccessRevoke	/v1/access.revoke	bc_access_revoke	K	A	grant_id:id, reason:text	policy_rev:rev, halted:[id]
+plan.create	PlanCreate	/v1/plan.create	bc_plan_create	R	A	operation:id, target:alias/ref, proposed:args, base?:rev	plan:id, digest:hash, expires:time, diff:object, base:?rev, writes:[id], cost_usd_micros:n, blockers:[ref], next:[action]
+receipt.get	ReceiptGet	/v1/receipt.get	bc_receipt_get	R	Q	operation:id, original_key:id	state:id, receipt?:object
+project.list	ProjectList	/v1/project.list	bc_project_list	R	Q	root?:alias	projects:[ref]
+project.open	ProjectOpen	/v1/project.open	bc_project_open	R	Q	revision?:ref	cases:object, project:id, revision:id, rev:rev, effective:object, working:[object], drift:[text], lock:ref, worker_grant:?id, run:?id, state:id, handles:[id], guides?:object
+project.validate	ProjectValidate	/v1/project.validate	bc_project_validate	E	Q	draft:draft, bindings?:[alias]	valid:bool, issues:[reason], resolved?:ref
+project.create	ProjectCreate	/v1/project.create	bc_project_create	E	P	root:alias, draft:draft	project:id, revision:id, rev:rev, lock:ref, handles:[id], worker_grant:id
+project.diff	ProjectDiff	/v1/project.diff	bc_project_diff	R	Q	base:ref, candidate:draft/ref	changes:[object], risks:[ref], lock:ref, working_digest:hash, grant_delta:[ref]
+project.apply	ProjectApply	/v1/project.apply	bc_project_apply	E	P	base:ref, draft:draft, lock:ref	revision:id, effective_seq:seq, changes:[object]
+project.fork	ProjectFork	/v1/project.fork	bc_project_fork	E	P	snapshot:ref, dest:dest	project:id, revision:id, parent:id, case:text, missing:[text], blocked:[text], report:object
+project.revert	ProjectRevert	/v1/project.revert	bc_project_revert	E	P	prior:ref, reason:text	revision:id, effective_seq:seq, changes:[object]
+project.export	ProjectExport	/v1/project.export	bc_project_export	M	J*	snapshot:ref, dest:dest, purpose:id, batch_size?:n	manifest:hash, verified:bool, losses:[text], copied:n, reused:n, status?:id, package:id, state:id, job:id, job_state:id
+project.import	ProjectImport	/v1/project.import	bc_project_import	M	J*	source:file, dest:dest, bindings:[alias]	project:id, revision:id, parent:id, case:text, missing:[text], blocked:[text], report:object, state:id, job:id, job_state:id
+run.start	RunStart	/v1/run.start	bc_run_start	W	P	revision:ref, mode:once/continuous, launch:foreground/detached, clock:practice/utc, worker_grant:id	run:id, state:id, generation:n, report:text, remaining:[text]
+run.status	RunStatus	/v1/run.status	bc_run_status	R	Q	run:id	run:?id, state:id, desired:id, generation:n, backlog:n, checkpoint:?id, head:?hash, lag_ms:?n, holds:[text], health:text, sampled:time, last_ok:?n, stale:bool, repairs:[action], minute:n, pending_effects:n, last_durable_scan_ms?:?n, live_scan_ms?:?n, freshness?:text, last_durable_seq?:n, guidance?:?text, deferred_peak?:n, capture_commit_us?:?n, work?:work, admission?:object, watch?:object
+health.get	HealthGet	/v1/health.get	bc_health_get	R	Q	run?:id	run:?id, state:id, desired:id, generation:n, backlog:n, checkpoint:?id, head:?hash, lag_ms:?n, holds:[text], health:text, sampled:time, last_ok:?n, stale:bool, repairs:[action], minute:n, pending_effects:n, last_durable_scan_ms?:?n, live_scan_ms?:?n, freshness?:text, last_durable_seq?:n, guidance?:?text, deferred_peak?:n, capture_commit_us?:?n, work?:work, admission?:object, watch?:object
+run.pause	RunPause	/v1/run.pause	bc_run_pause	W	J	run:id, reason:text	state:id, checkpoint:id, pending:pending, generation:n, unknown:[ref], work?:work, job:id, job_state:id
+run.resume	RunResume	/v1/run.resume	bc_run_resume	W	P	run:id, checkpoint:ref	state:id, checkpoint:id, pending:pending, generation:n, unknown:[ref], work?:work
+run.stop	RunStop	/v1/run.stop	bc_run_stop	K	J	run:id, reason:text	state:id, checkpoint:id, pending:pending, generation:n, unknown:[ref], work?:work, job:id, job_state:id
+run.recover	RunRecover	/v1/run.recover	bc_run_recover	W	J	run:id, last_known?:ref, mode:inspect/repair, launch?:foreground/detached	run:id, generation?:n, report:text, remaining:[text], state:id, job:id, job_state:id
+job.get	JobGet	/v1/job.get	bc_job_get	R	Q	job:id	seq:seq, job:id, kind:id, owner:id, state:id, completed:n, total:n, arguments:object, result?:?object, digest:hash, attempts:n, checkpoint:id, policy:rev
+job.cancel	JobCancel	/v1/job.cancel	bc_job_cancel	K	A	job:id, reason:text	state:id, preserved:[ref]
+job.resume	JobResume	/v1/job.resume	bc_job_resume	W	A	job:id, checkpoint:ref	job:id, next:n, status:id
+event.follow	EventFollow	/v1/event.follow	bc_event_follow	R	S	after?:cursor, filter?:id, wait_ms?:n	records:[object], next:cursor, heartbeat:time, gap?:ref
+input.submit	InputSubmit	/v1/input.submit	bc_input_submit	W	A	source:alias, delivery:id, record:observation/file	receipt:id, disposition:id, schema?:text, delivery?:text, source_key?:text, observed_hash?:hash, received?:n, ingested?:time, seq?:seq, cursor?:n, status?:id, reason?:text, sinks?:object, proposal?:object
+practice.deliver	PracticeDeliver	/v1/practice.deliver	bc_practice_deliver	E	A	scenario:id, cue:id, delivery:id	file:file, delivery:id
+practice.advance	PracticeAdvance	/v1/practice.advance	bc_practice_advance	E	J	scenario:id, minute:n	boundary:boundary, decisions:[ref], state:id, job:id, job_state:id
+source.inspect	SourceInspect	/v1/source.inspect	bc_source_inspect	R	Q	source:alias	last_ok:?n, cursor?:?n, gaps:[?ref], freshness:id, receipts?:receipts, order?:[text]
+source.reconcile	SourceReconcile	/v1/source.reconcile	bc_source_reconcile	W	J*	source:alias, gap:ref, replay?:file, disposition:backfill/record-gap	receipt:ref, unresolved:[ref], state:id, job:id, job_state:id
+evidence.query	EvidenceQuery	/v1/evidence.query	bc_evidence_query	R	Q	event:id, boundary:boundary	eligible:evidence-ids, excluded:object, limitations:[ref], decision:object
+decision.explain	DecisionExplain	/v1/decision.explain	bc_decision_explain	R	Q	decision:ref, view?:boundary	minimal:object, facts:evidence-ids, reasons:[object], reversal:text
+trace.get	TraceGet	/v1/trace.get	bc_trace_get	R	Q	trace_id?:id, correlation?:id, boundary?:boundary	records:[object], next:cursor, heartbeat:time
+record.get	RecordGet	/v1/record.get	bc_record_get	R	Q	record:ref, boundary?:boundary	schema:?text, digest:hash, value:object
+output.list	OutputList	/v1/output.list	bc_output_list	R	Q	run?:id, state?:id, boundary?:boundary	effects:[effect]
+output.reconcile	OutputReconcile	/v1/output.reconcile	bc_output_reconcile	V+W	P	effect:ref, basis:ref, choice:confirm/retry/abandon	receipt:ref, status:id
+deadletter.list	DeadletterList	/v1/deadletter.list	bc_deadletter_list	R	Q	source?:alias, reason?:id	items:entries, order:[text]
+deadletter.resolve	DeadletterResolve	/v1/deadletter.resolve	bc_deadletter_resolve	V+W	P	item:ref, disposition:retry/replace/close, basis:ref, replacement?:file	receipt:object, linked:[?ref]
+storage.inspect	StorageInspect	/v1/storage.inspect	bc_storage_inspect	M	Q	binding?:alias	profile:id, active:id, binding:id, capabilities:[id], free_bytes:n, free_bytes_scope:id, fence:n, gaps:[text], capacity?:object
+storage.bind	StorageBind	/v1/storage.bind	bc_storage_bind	M	P	role:state/lake/backup, binding:alias, profile:id, secret_ref?:alias	binding:id, readiness:id, profile:id, active:bool
+storage.migrate	StorageMigrate	/v1/storage.migrate	bc_storage_migrate	M	J*	source:alias, target:alias, snapshot:ref, profile:id, schema:text	report:object, active:id, generation:n, migration:ref, state:id, job:id, job_state:id
+snapshot.create	SnapshotCreate	/v1/snapshot.create	bc_snapshot_create	M	J	through?:seq, purpose:id	snapshot:id, through:n, manifest:hash, commit_root?:hash, state_root?:hash, excluded?:[text], signer?:text, recovered?:bool, state:id, job:id, job_state:id
+snapshot.verify	SnapshotVerify	/v1/snapshot.verify	bc_snapshot_verify	M	J	snapshot:ref/file, depth:hashes/semantic	integrity:id, through:n, state_root:hash, missing:[text], diff:[ref], withdrawal_check?:object, state:id, job:id, job_state:id
+lake.sync	LakeSync	/v1/lake.sync	bc_lake_sync	M	J*	snapshot:ref, dest:dest, parent?:ref	manifest:hash, verified:bool, losses:[text], copied:n, reused:n, status?:id, state:id, job:id, job_state:id
+lake.compact	LakeCompact	/v1/lake.compact	bc_lake_compact	M	J*	snapshot:ref, partitions:[id]	replacement:id, equivalence:hash, manifest:hash, retained:id, state:id, job:id, job_state:id
+backup.create	BackupCreate	/v1/backup.create	bc_backup_create	M	J*	snapshot:ref, dest:dest	manifest:hash, verified:bool, losses:[text], copied:n, reused:n, status?:id, backup:id, binding:id, independent_media_verified:bool, state:id, job:id, job_state:id
+backup.restore	BackupRestore	/v1/backup.restore	bc_backup_restore	M	J*	backup:file, dest:dest, binding:alias	project:id, revision:id, parent:id, case:text, missing:[text], blocked:[text], report:object, state:id, job:id, job_state:id
+rights.record	RightsRecord	/v1/rights.record	bc_rights_record	O	P	target:ref, grant:governance, reason:text	revision:id, affected:[ref], held:bool, transfer_blocked:bool
+retention.apply	RetentionApply	/v1/retention.apply	bc_retention_apply	O+	J*	scope:[ref], policy:ref, mode:quarantine/purge, basis:ref	removed:n, pending:[ref], exceptions:[text], status:id, state:id, job:id, job_state:id
+component.inspect	ComponentInspect	/v1/component.inspect	bc_component_inspect	R	Q	source:file/ref	manifest:object, digest:hash, trust:text, needs:[text], availability:bool, isolation:text, lesson?:object
+component.verify	ComponentVerify	/v1/component.verify	bc_component_verify	C	Q	component:ref, target:id	origin:id, integrity:id, compatibility:id, findings:[ref], permission:id, availability:bool, revocation:text, manifest_hash:hash, policy:text
+component.resolve	ComponentResolve	/v1/component.resolve	bc_component_resolve	C	Q	draft:draft, available:[ref]	lock:hash, conflicts:[ref], changes:[object], permissions:[object], limits:object, rollback:text, inline:[binding]
+component.add	ComponentAdd	/v1/component.add	bc_component_add	C	P	component:ref, slot:id, lock:ref	revision:id, slot:id, lock:hash, migration:id, state:id
+component.pin	ComponentPin	/v1/component.pin	bc_component_pin	C	P	slot:id, version:text, digest:hash, lock:ref	revision:id, lock:hash
+component.upgrade	ComponentUpgrade	/v1/component.upgrade	bc_component_upgrade	C	J*	slot:id, replacement:ref, lock:ref, snapshot:ref	revision:id, slot:id, lock:hash, migration:id, state:id, job:id, job_state:id
+component.disable	ComponentDisable	/v1/component.disable	bc_component_disable	C	P	slot:id, reason:text	revision:id, retained:[id], blocked:[id]
+component.remove	ComponentRemove	/v1/component.remove	bc_component_remove	C	P	slot:id, snapshot:ref	revision:id, retained:[id], blocked:[id]
+component.rollback	ComponentRollback	/v1/component.rollback	bc_component_rollback	C	J*	slot:id, prior:ref, snapshot:ref	revision:id, slot:id, lock:hash, migration:id, state:id, job:id, job_state:id
+component.test	ComponentTest	/v1/component.test	bc_component_test	C+T	J	component:ref, suite:ref, target:id	report:id, failures:[object], signature:object, passed?:n, status?:id, state:id, job:id, job_state:id
+legacy.inspect	LegacyInspect	/v1/legacy.inspect	bc_legacy_inspect	R	Q	source:file	dialect:text, edition:text, losses:[text], files:[object], original:hash, origin:id, rights:text, can_import:bool
+legacy.import	LegacyImport	/v1/legacy.import	bc_legacy_import	E	J*	source:file, dest:dest, mapping?:ref	revision:ref, original:hash, losses:[text], digest:hash, state:id, job:id, job_state:id
+legacy.export	LegacyExport	/v1/legacy.export	bc_legacy_export	E	J*	revision:ref, dialect:text, dest:dest	package:id, manifest:object, losses:[text], case_hash?:hash, state:id, job:id, job_state:id
+legacy.job	LegacyJob	/v1/legacy.job	bc_legacy_job	E+T	J*	job_file:file, selected:ref, dest:dest	run:object, status:id, unsupported:[ref], job_digest:hash, engine:id, browser:id, external_actions:n, state:id, job:id, job_state:id
+task.resolve	TaskResolve	/v1/task.resolve	bc_task_resolve	D	Q	task:id/text, mode?:id, depth?:id, budget:id, resources?:ref	choices:[text], context?:ref, execution?:bool, reason?:text, mode?:text, question?:text, status?:text, fallback?:text, freshness?:text
+task.export	TaskExport	/v1/task.export	bc_task_export	E	P	context:ref, dest:dest	projection:object, sidecar:object, manifest:object, losses:[text]
+tutor.open	TutorOpen	/v1/tutor.open	bc_tutor_open	T	A	context:ref, case:ref, mode:id, edition:text, revision:ref	session:id, step:id, mode:id, allowed:[text], question:text, problem:object
+tutor.step	TutorStep	/v1/tutor.step	bc_tutor_step	T	A	session:id, step:ref, action:id, answer?:text	session:id, step:id, mode:id, allowed:[text], question:text, problem:object, feedback:text-or-object
+rule.map	RuleMap	/v1/rule.map	bc_rule_map	T	A	terms:ref, choices:ref, evidence:[ref]	mapping:id, digest:hash, preview:object, blockers:[text]
+exercise.check	ExerciseCheck	/v1/exercise.check	bc_exercise_check	T	J	exercise:ref, inputs:hash, result?:file, subset?:[id]	report:ref, counts:ref, state:id, job:id, job_state:id
+case.add	CaseAdd	/v1/case.add	bc_case_add	E	A	case:case, origin?:ref, collection?:ref	case:id, id:text, lineage:id, base_hash:hash
+case.edit	CaseEdit	/v1/case.edit	bc_case_edit	E	P	case:ref, change:change	case:id, revision:id, diff:object, base_hash:hash, previous:id
+case.test	CaseTest	/v1/case.test	bc_case_test	T	J	case:ref, actual:ref, expected:ref	report:object, verified:bool, independent:bool, state:id, job:id, job_state:id
+replay.run	ReplayRun	/v1/replay.run	bc_replay_run	T	J	source:ref, boundary:boundary, lock:ref	run:id, decisions:[object], gaps:[ref], profile?:text, saved?:object, shared?:[id], state:id, job:id, job_state:id
+replay.compare	ReplayCompare	/v1/replay.compare	bc_replay_compare	T	J	before:ref, after:ref	first:?object, changes:[object], gaps:[ref], before?:object, after?:object, evidence_delta?:bool, mode?:text, first_effect?:?object, state:id, job:id, job_state:id
+collection.compare	CollectionCompare	/v1/collection.compare	bc_collection_compare	T	J	suite:ref, expected:ref, actual:submission/ref, coverage:full/submitted, prior?:ref	report:object, summary?:object, attempt:id, retest:id, history:id, legacy_status:n, status?:id, collection?:text, state:id, job:id, job_state:id
+outcome.record	OutcomeRecord	/v1/outcome.record	bc_outcome_record	V	A	label:outcome	outcome:ref, affected:[ref]
+correction.record	CorrectionRecord	/v1/correction.record	bc_correction_record	E	A	change:correction	correction:ref, review:ref
+override.record	OverrideRecord	/v1/override.record	bc_override_record	V	A	override:override	intervention:ref, review:ref
+review.list	ReviewList	/v1/review.list	bc_review_list	R	Q	status?:id, risk?:id, kind?:id, target?:id, owner?:id, age_ms?:n, correlation?:id	items:[object], overdue:n, oldest_ms:?n
+review.record	ReviewRecord	/v1/review.record	bc_review_record	V	A	target:ref, kind:id, disposition:id, basis:[ref], scope:ref	revision:ref, tasks:[text], independent?:bool, comparisons?:text
+evaluation.run	EvaluationRun	/v1/evaluation.run	bc_evaluation_run	T	J	phase:id, study:study/ref, predictions?:ref, labels?:ref	study:id, planned?:n, excluded?:[object], seal?:object, next?:text, prediction_seal?:object, report?:id, summary?:object, policy?:object, stale?:bool, review?:?id, transition?:?id, binding?:?object, state:id, job:id, job_state:id
+shadow.start	ShadowStart	/v1/shadow.start	bc_shadow_start	T	P	study:ref, baseline:ref, candidate:ref, from:seq, window:ref, limits:ref	shadow:id, watermark:n, authority?:text
+shadow.stop	ShadowStop	/v1/shadow.stop	bc_shadow_stop	K	J	shadow:id, reason:text	report:id, watermark:n, pairs:n, incomplete:n, study?:id, summary?:object, seal?:object, status?:id, state:id, job:id, job_state:id
+candidate.promote	CandidatePromote	/v1/candidate.promote	bc_candidate_promote	O+	P	slot:id, current:ref, next:ref, stage:id, report:ref, scope:ref, reason:text	binding:ref, effective:seq, transition:id
+candidate.revert	CandidateRevert	/v1/candidate.revert	bc_candidate_revert	O+	P	slot:id, current:ref, prior:ref, report:ref, scope:ref, reason:text	binding:ref, effective:seq, transition:id
+telemetry.preview	TelemetryPreview	/v1/telemetry.preview	bc_telemetry_preview	O	Q	window:ref, purpose:id	fields:[object], suppressed:n, digest:hash, purpose:id, retention_days:n, remaining_ms:n, network:bool, warning:text
+telemetry.export	TelemetryExport	/v1/telemetry.export	bc_telemetry_export	O	P	digest:hash, dest:dest	file:file, digest:hash
+telemetry.delete	TelemetryDelete	/v1/telemetry.delete	bc_telemetry_delete	O	P	window:ref, copies:[ref]	deleted:n, remaining:[text], audit:text
+author.kit	AuthorKit	/v1/author.kit	bc_author_kit	E	J*	edition:text, dest:dest	catalog:ref, fixtures:ref, digest:hash, directory:id, state:id, job:id, job_state:id
+author.sign	AuthorSign	/v1/author.sign	bc_author_sign	O	P	manifest:ref, audit:ref, signing_alias:alias, purpose:id	attestation:id, inline:[binding]
+audit.run	AuditRun	/v1/audit.run	bc_audit_run	C	J*	sources:file, profiles:[ref], phase:id	inventory:id, violations:[text], gate:id, schema:text, source_hash:hash, profiles:[ref], phase:id, target:text, files:n, evidence:[object], status?:id, state:id, job:id, job_state:id
+release.verify	ReleaseVerify	/v1/release.verify	bc_release_verify	D	Q	source:file, root:ref, target:text	trust:id, inventory:hash, status:id, target:text, signature:hash
+release.stage	ReleaseStage	/v1/release.stage	bc_release_stage	O	J*	inventory:ref, audit:ref, target:text, dest:dest	bundle:id, digest:hash, findings:[ref], attestation:id, tier:id, state:id, job:id, job_state:id
+release.install	ReleaseInstall	/v1/release.install	bc_release_install	O	J*	bundle:file, dest:dest, prior?:ref, restore_point?:ref	installation:id, digest:hash, tier:id, previous?:ref, state:id, job:id, job_state:id

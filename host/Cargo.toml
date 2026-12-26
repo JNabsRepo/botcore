@@ -1,0 +1,14 @@
+[package]
+name = "botcore-host"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "Apache-2.0"
+publish = false
+description = "Keeps Bot Core on a computer that stays on: shows its page, says it's well and runs one program on a timer"
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

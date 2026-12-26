@@ -1,0 +1,31 @@
+{
+  "schema": "bc.cases/1",
+  "capability": "{{id}}",
+  "cases": [
+    {"id": "above", "kind": "golden",
+     "call": {"cutoff": "2026-10-01T14:00:00.000000Z", "logical_at": "2026-10-01T14:00:00.000000Z", "config": {"limit": 30},
+              "inputs": {"reading": {"value": 31, "at": "2026-10-01T13:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"verdict": "above"}, "reasons": ["above-limit"]}},
+    {"id": "equal-is-not-above", "kind": "golden",
+     "call": {"cutoff": "2026-10-01T14:00:00.000000Z", "logical_at": "2026-10-01T14:00:00.000000Z", "config": {"limit": 30},
+              "inputs": {"reading": {"value": 30, "at": "2026-10-01T13:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"verdict": "at-or-below"}, "reasons": ["within-limit"]}},
+    {"id": "default-limit", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-10-01T14:00:00.000000Z", "config": {},
+              "inputs": {"reading": {"value": 31, "at": "2026-10-01T13:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"verdict": "above"}, "reasons": ["above-limit"]}},
+    {"id": "after-cutoff", "kind": "golden",
+     "call": {"cutoff": "2026-10-01T14:00:00.000000Z", "logical_at": "2026-10-01T14:00:00.000000Z", "config": {"limit": 30},
+              "inputs": {"reading": {"value": 99, "at": "2026-10-01T15:00:00.000000Z"}}},
+     "expect": {"status": "incomplete", "outputs": {}, "reasons": ["after-cutoff"],
+                "unknowns": [{"fact": "reading", "why": "taken after the cutoff", "resolve": "a reading taken at or before the cutoff"}]}},
+    {"id": "no-reading", "kind": "golden",
+     "call": {"cutoff": "2026-10-01T14:00:00.000000Z", "logical_at": "2026-10-01T14:00:00.000000Z", "config": {"limit": 30}, "inputs": {}},
+     "expect": {"status": "incomplete", "outputs": {}, "reasons": ["missing-required-input"],
+                "unknowns": [{"fact": "reading", "why": "required input is missing"}]}},
+    {"id": "value-is-text", "kind": "negative",
+     "call": {"cutoff": "2026-10-01T14:00:00.000000Z", "logical_at": "2026-10-01T14:00:00.000000Z", "config": {"limit": 30},
+              "inputs": {"reading": {"value": "31", "at": "2026-10-01T13:00:00.000000Z"}}},
+     "expect": {"refused_by_host": "INPUT_TYPE"}}
+  ]
+}

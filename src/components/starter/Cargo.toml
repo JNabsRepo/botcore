@@ -1,0 +1,33 @@
+[package]
+name = "review-clock"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+
+[workspace]
+
+[dependencies]
+serde_json = "=1.0.145"
+sha2 = { version = "=0.10.9", default-features = false, features = ["force-soft"] }
+ed25519-dalek = { version = "=2.2.0", default-features = false }
+
+[features]
+eligibility = []
+
+[profile.dev]
+debug = 0
+incremental = false
+strip = true
+
+[[bin]]
+name = "node"
+path = "main.rs"
+
+[[bin]]
+name = "conform"
+path = "conform.rs"
+
+[[bin]]
+name = "pack"
+path = "pack.rs"

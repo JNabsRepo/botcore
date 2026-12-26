@@ -1,0 +1,13 @@
+[
+ {"id":"RS01","baseline":"R1","current":"R2","reason":"source-same","status":"STABLE"},
+ {"id":"RS02","baseline":"R1","current":"R3","reason":"source-changed","status":"REVIEW","comparisons":["P7","P8"]},
+ {"id":"RS03","baseline":"R1","current":"R3","reason":"source-changed","status":"REVIEW","repeat":true,"reviews":1,"digests":1},
+ {"id":"RS04","baseline":"R1","current":"R2","later":"R3","reason":"source-same","status":"STABLE","then":"source-changed"},
+ {"id":"RS05","baseline":"R1","current":"withdrawn","reason":"source-withdrawn","status":"REVIEW"},
+ {"id":"RS06","baseline":"R1","current":"stale","reason":"source-unavailable","status":"WAIT"},
+ {"id":"RS07","baseline":"R3","current":"R4","reason":"source-same","status":"STABLE"},
+ {"id":"RS08","reject":"P9","committed":false},
+ {"id":"missing","baseline":null,"current":"R3","reason":"baseline-needed","status":"REVIEW"},
+ {"id":"unknown","baseline":"R1","current":"ambiguous","reason":"source-ambiguous","status":"REVIEW"},
+ {"id":"alias","baseline":"R1","current":"ambiguous","alias_conflict":true,"reason":"alias-ambiguous","status":"REVIEW","since":"1.1.0"}
+]

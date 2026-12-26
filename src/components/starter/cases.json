@@ -1,0 +1,19 @@
+[
+  {
+    "id":"missing",
+    "cutoff":"2026-01-01T00:06:00.000000Z",
+    "input":{"contract_id":"Quay","baseline":null,"current":null,"comparisons":[]},
+    "expected":{"status":"WAIT","reason":"order-unknown","comparison_ids":[],"evidence_ids":[],"previous_source":null,"observed_source":null,"baseline_revision":null,"current_revision":null}
+  },
+  {
+    "id":"crossed",
+    "cutoff":"2026-01-01T00:06:00.000000Z",
+    "input":{
+      "contract_id":"Quay",
+      "baseline":{"contract_id":"Quay","revision_id":"R1","approval_id":"Ok","evidence_id":"B","source_id":"Port","status":"complete","mapping_revision":"M1","received_at":"2026-01-01T00:03:00.000000Z","eligible_at":"2026-01-01T00:04:00.000000Z","terms_hash":"1111111111111111111111111111111111111111111111111111111111111111"},
+      "current":{"contract_id":"Quay","revision_id":"R2","evidence_id":"A","source_id":"Port","status":"complete","mapping_revision":"M1","published_at":"2026-01-01T00:02:00.000000Z","received_at":"2026-01-01T00:05:00.000000Z","eligible_at":"2026-01-01T00:05:00.000000Z","terms_hash":"2222222222222222222222222222222222222222222222222222222222222222"},
+      "comparisons":[{"contract_id":"Quay","comparison_id":"K4","mapping_revision":"M1"}]
+    },
+    "expected":{"status":"REVIEW","reason":"crossed-notices","comparison_ids":["K4"],"evidence_ids":["A","B"],"previous_source":"Port","observed_source":"Port","baseline_revision":"R1","current_revision":"R2"}
+  }
+]

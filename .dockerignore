@@ -1,0 +1,8 @@
+*
+!botcore
+!bot-core.html
+!SHA256SUMS
+!LIMITS.md
+!host/Cargo.toml
+!host/Cargo.lock
+!host/src

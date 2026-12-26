@@ -1,0 +1,1123 @@
+{
+  "about": "Six nodes: two independent branches, a join with one optional input, a free tool and an optional simulated paid add-on",
+  "capabilities": [
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/station-reader-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "report",
+            "type": "bc.type/station-report-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "station-reader",
+        "outputs": [
+          {
+            "port": "reading",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "reading-ok",
+          "reading-missing"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/station-reader",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/threshold-judge-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "temperature",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "threshold-judge",
+        "outputs": [
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "at-or-above",
+          "below"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/threshold-judge",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/verdict-writer-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "verdict-writer",
+        "outputs": [
+          {
+            "port": "summary",
+            "type": "bc.type/summary-1"
+          },
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "written"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/verdict-writer",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [
+            {
+              "name": "key",
+              "required": false,
+              "type": "id"
+            }
+          ],
+          "schema": "bc.config/project-preview-1"
+        },
+        "effects": [
+          "project_preview"
+        ],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "classification": "private",
+            "nullable": true,
+            "port": "summary",
+            "type": "bc.type/summary-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "project-preview",
+        "outputs": [
+          {
+            "cardinality": "optional",
+            "classification": "private",
+            "nullable": true,
+            "port": "intent",
+            "type": "bc.type/effect-ref-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "intent-recorded"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-host/project-preview",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/rule-scan-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "rules",
+            "type": "bc.type/clause-set-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "rule-scan",
+        "outputs": [
+          {
+            "port": "limits",
+            "type": "bc.type/comparison-limits-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "scanned"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/rule-scan",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/free-calibration-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "reading",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "free-calibration",
+        "outputs": [
+          {
+            "port": "confidence",
+            "type": "bc.type/confidence-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "calibrated"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/free-calibration",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/depth-addon-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "reading",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "depth-addon",
+        "outputs": [
+          {
+            "port": "depth",
+            "type": "bc.type/depth-note-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "depth-added"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": false,
+      "package": "author-one-synthetic/depth-addon",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/combine-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          },
+          {
+            "port": "limits",
+            "type": "bc.type/comparison-limits-1"
+          },
+          {
+            "port": "confidence",
+            "type": "bc.type/confidence-1"
+          },
+          {
+            "cardinality": "optional",
+            "nullable": true,
+            "port": "depth",
+            "required": false,
+            "type": "bc.type/depth-note-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "combine",
+        "outputs": [
+          {
+            "port": "summary",
+            "type": "bc.type/combined-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "combined"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/combine",
+      "version": "1.0.0"
+    }
+  ],
+  "contract": "team-node-v1",
+  "draft": {
+    "project": "Two branches joined",
+    "team": {
+      "effects": [],
+      "forbidden": [
+        "external_write",
+        "payment",
+        "telemetry"
+      ],
+      "inputs": [
+        {
+          "name": "report",
+          "type": "bc.type/station-report-1"
+        },
+        {
+          "name": "rules",
+          "type": "bc.type/clause-set-1"
+        }
+      ],
+      "mode": "once",
+      "nodes": [
+        {
+          "id": "reader",
+          "in": {
+            "report": "input:report"
+          },
+          "use": {
+            "capability": "station-reader",
+            "package": "bc-demo/station-reader",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "judge",
+          "in": {
+            "temperature": "reader.reading"
+          },
+          "use": {
+            "capability": "threshold-judge",
+            "package": "bc-demo/threshold-judge",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "calibrate",
+          "in": {
+            "reading": "reader.reading"
+          },
+          "use": {
+            "capability": "free-calibration",
+            "package": "bc-demo/free-calibration",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "depth",
+          "in": {
+            "reading": "reader.reading"
+          },
+          "optional": true,
+          "recipe": "paid-depth",
+          "use": {
+            "capability": "depth-addon",
+            "package": "author-one-synthetic/depth-addon",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "scan",
+          "in": {
+            "rules": "input:rules"
+          },
+          "use": {
+            "capability": "rule-scan",
+            "package": "bc-demo/rule-scan",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "combine",
+          "in": {
+            "confidence": "calibrate.confidence",
+            "depth": "depth.depth",
+            "limits": "scan.limits",
+            "verdict": "judge.verdict"
+          },
+          "use": {
+            "capability": "combine",
+            "package": "bc-demo/combine",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "from": "combine.summary",
+          "name": "summary"
+        }
+      ],
+      "purpose": "Two branches joined: a station verdict with a free calibration and an optional paid depth note, beside a rule scan",
+      "schema": "bc.team/1"
+    },
+    "template": "team/1"
+  },
+  "expect": {
+    "ok": {
+      "effects": {
+        "allowed": [],
+        "forbidden": [
+          "external_write",
+          "payment",
+          "telemetry"
+        ]
+      },
+      "fan_in": {
+        "calibrate": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "reading"
+          ],
+          "required": [
+            "reading"
+          ],
+          "wait": "all_wired"
+        },
+        "combine": {
+          "optional": [
+            "depth"
+          ],
+          "optional_ms": 0,
+          "order": [
+            "confidence",
+            "depth",
+            "limits",
+            "verdict"
+          ],
+          "required": [
+            "confidence",
+            "limits",
+            "verdict"
+          ],
+          "wait": "all_wired"
+        },
+        "depth": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "reading"
+          ],
+          "required": [
+            "reading"
+          ],
+          "wait": "all_wired"
+        },
+        "judge": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "temperature"
+          ],
+          "required": [
+            "temperature"
+          ],
+          "wait": "all_wired"
+        },
+        "reader": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "report"
+          ],
+          "required": [
+            "report"
+          ],
+          "wait": "all_wired"
+        },
+        "scan": {
+          "optional": [],
+          "optional_ms": 0,
+          "order": [
+            "rules"
+          ],
+          "required": [
+            "rules"
+          ],
+          "wait": "all_wired"
+        }
+      },
+      "graph_digest": "7c7aa8ab4eb9ff255cb72b5c5cd4a8226d25b48c00121797b19cc27fa68d5c8e",
+      "layers": [
+        [
+          "reader",
+          "scan"
+        ],
+        [
+          "calibrate",
+          "depth",
+          "judge"
+        ],
+        [
+          "combine"
+        ]
+      ],
+      "order": [
+        "reader",
+        "calibrate",
+        "depth",
+        "judge",
+        "scan",
+        "combine"
+      ],
+      "plan": {
+        "budget": {
+          "calls_per_event": 6,
+          "input_bytes_per_event": 196608,
+          "nodes": 6,
+          "output_bytes_per_event": 49152,
+          "wall_ms_per_event": 12000
+        },
+        "cutoff": null,
+        "effects": {
+          "allowed": [],
+          "forbidden": [
+            "external_write",
+            "payment",
+            "telemetry"
+          ]
+        },
+        "graph_digest": "7c7aa8ab4eb9ff255cb72b5c5cd4a8226d25b48c00121797b19cc27fa68d5c8e",
+        "inputs": [
+          {
+            "cardinality": "one",
+            "classification": "fictional",
+            "currency": "none",
+            "name": "report",
+            "nullable": false,
+            "purpose": "review",
+            "required": true,
+            "time_domain": "utc",
+            "type": "bc.type/station-report-1",
+            "type_digest": null,
+            "unit": "none"
+          },
+          {
+            "cardinality": "one",
+            "classification": "fictional",
+            "currency": "none",
+            "name": "rules",
+            "nullable": false,
+            "purpose": "review",
+            "required": true,
+            "time_domain": "utc",
+            "type": "bc.type/clause-set-1",
+            "type_digest": null,
+            "unit": "none"
+          }
+        ],
+        "layers": [
+          [
+            "reader",
+            "scan"
+          ],
+          [
+            "calibrate",
+            "depth",
+            "judge"
+          ],
+          [
+            "combine"
+          ]
+        ],
+        "mode": "once",
+        "nodes": {
+          "calibrate": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "reading"
+              ],
+              "required": [
+                "reading"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "reading": {
+                "from": "reader.reading",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "confidence"
+            ],
+            "pin": {
+              "artifact_digest": "e2bf3d3b0a1c13707ec126f6c1427491ec1e260654006a96d63cce2c861bdb73",
+              "capability": "free-calibration",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "d7983b30d5d0d4940b9a226471100e079e99fbb949572cf84e83f87424d4d2a9",
+              "free": true,
+              "kind": "builtin",
+              "package": "bc-demo/free-calibration",
+              "type_digests": {
+                "confidence": null,
+                "reading": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "combine": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [
+                "depth"
+              ],
+              "optional_ms": 0,
+              "order": [
+                "confidence",
+                "depth",
+                "limits",
+                "verdict"
+              ],
+              "required": [
+                "confidence",
+                "limits",
+                "verdict"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "confidence": {
+                "from": "calibrate.confidence",
+                "required": true
+              },
+              "depth": {
+                "from": "depth.depth",
+                "required": false
+              },
+              "limits": {
+                "from": "scan.limits",
+                "required": true
+              },
+              "verdict": {
+                "from": "judge.verdict",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "summary"
+            ],
+            "pin": {
+              "artifact_digest": "071a09e1d0eb6df104559d0c506a9ff35cd0434838cb39eae92e0415b44b8208",
+              "capability": "combine",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "c7bf6afb23844fc9cc53fef25f7a1244c79549f43cefcc6648214eb71f03b6ed",
+              "free": true,
+              "kind": "builtin",
+              "package": "bc-demo/combine",
+              "type_digests": {
+                "confidence": null,
+                "depth": null,
+                "limits": null,
+                "summary": null,
+                "verdict": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "depth": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "reading"
+              ],
+              "required": [
+                "reading"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "reading": {
+                "from": "reader.reading",
+                "required": true
+              }
+            },
+            "may_be_absent": true,
+            "muted": false,
+            "optional": true,
+            "outputs": [
+              "depth"
+            ],
+            "pin": {
+              "artifact_digest": "35e20ada79a648c4ecab603a27b2172e6669f0a71d8d8dfa75d01bf6f287d813",
+              "capability": "depth-addon",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "6226a9ed0655277327ce9e50321aac02bdfa978ced25b5bb40dbe25f6ca44adc",
+              "free": false,
+              "kind": "builtin",
+              "package": "author-one-synthetic/depth-addon",
+              "type_digests": {
+                "depth": null,
+                "reading": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": "paid-depth",
+            "shadow": false,
+            "unresolved": null
+          },
+          "judge": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "temperature"
+              ],
+              "required": [
+                "temperature"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "temperature": {
+                "from": "reader.reading",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "verdict"
+            ],
+            "pin": {
+              "artifact_digest": "0ecc840954244c66d8abb9970ce5aa7e0bc9ed4a997dcea8c18539f34ad8dee5",
+              "capability": "threshold-judge",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "34feab581cdae24472ea70a6cd1c7f806adabffd027929f8f107db5ef400a115",
+              "free": true,
+              "kind": "builtin",
+              "package": "bc-demo/threshold-judge",
+              "type_digests": {
+                "temperature": null,
+                "verdict": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "reader": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "report"
+              ],
+              "required": [
+                "report"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "report": {
+                "from": "input:report",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "reading"
+            ],
+            "pin": {
+              "artifact_digest": "4f0a2d277e1dae02dfbf730b85af7b3b715e80495c42e14b1035a54be22dc084",
+              "capability": "station-reader",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "5fb9a30d6497044c50adf78bf542dd63ead0b248b89847e553fa214c1f6fb07a",
+              "free": true,
+              "kind": "builtin",
+              "package": "bc-demo/station-reader",
+              "type_digests": {
+                "reading": null,
+                "report": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          },
+          "scan": {
+            "blocked_by_mute": false,
+            "config": {},
+            "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "effects": [],
+            "fan_in": {
+              "optional": [],
+              "optional_ms": 0,
+              "order": [
+                "rules"
+              ],
+              "required": [
+                "rules"
+              ],
+              "wait": "all_wired"
+            },
+            "inputs": {
+              "rules": {
+                "from": "input:rules",
+                "required": true
+              }
+            },
+            "may_be_absent": false,
+            "muted": false,
+            "optional": false,
+            "outputs": [
+              "limits"
+            ],
+            "pin": {
+              "artifact_digest": "108b91539d821fd6e6300353a3e2917b2b8139a4f6155d236285a07754a54f25",
+              "capability": "rule-scan",
+              "capability_version": "1.0.0",
+              "clock": "none",
+              "descriptor_digest": "fdaf0ea098ba9bdf9f472c10e874e6ee92d41a2034c77a019a59df4ec95b6a1c",
+              "free": true,
+              "kind": "builtin",
+              "package": "bc-demo/rule-scan",
+              "type_digests": {
+                "limits": null,
+                "rules": null
+              },
+              "version": "1.0.0"
+            },
+            "pure": true,
+            "recipe": null,
+            "shadow": false,
+            "unresolved": null
+          }
+        },
+        "order": [
+          "reader",
+          "calibrate",
+          "depth",
+          "judge",
+          "scan",
+          "combine"
+        ],
+        "outputs": [
+          {
+            "from": "combine.summary",
+            "name": "summary",
+            "required": true
+          }
+        ],
+        "plan_digest": "c75c647d19dc61711960cf2bc938e5965f516420cf99e8a09e10665d54b6fd0b",
+        "policy": {
+          "on_missing_required": "incomplete",
+          "on_unlicensed": "refuse_affected_use",
+          "on_unsupported_clause": "review"
+        },
+        "profile": {
+          "concurrency": 4,
+          "max_depth": 8,
+          "max_fanout": 8,
+          "max_inputs": 16,
+          "max_nodes": 16,
+          "name": "standard",
+          "queue_bound": 32
+        },
+        "schema": "bc.team-plan/1",
+        "team_digest": "009c5665c1ec8043c424f38e3c941f4b0e89ca2226d5531e8b4a3ca412035669",
+        "writes": [
+          "bc.team-run/1",
+          "bc.node-receipt/1",
+          "bc.effect-intent/1"
+        ]
+      },
+      "plan_digest": "c75c647d19dc61711960cf2bc938e5965f516420cf99e8a09e10665d54b6fd0b",
+      "team_digest": "009c5665c1ec8043c424f38e3c941f4b0e89ca2226d5531e8b4a3ca412035669"
+    }
+  },
+  "name": "composition-five",
+  "schema": "bc.team-fixture/1"
+}

@@ -1,0 +1,13 @@
+{
+ "schema": "bc.pack-keys/1",
+ "keys": [
+  {
+   "expires": "2099-12-31T00:00:00.000000Z",
+   "key_id": "sloppy-stakes-10479ca77744614d",
+   "public_key": "12ea9e276378bfb194c1883092de001809ebf9e694676568bccc5b149c3b02ab",
+   "publisher": "sloppy-stakes",
+   "revoked": false,
+   "schema": "bc.publisher-key/1"
+  }
+ ]
+}

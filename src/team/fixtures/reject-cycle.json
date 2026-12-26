@@ -1,0 +1,143 @@
+{
+  "about": "a feeds b feeds c feeds a",
+  "capabilities": [
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/relay-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "x",
+            "type": "bc.type/number-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "relay",
+        "outputs": [
+          {
+            "port": "y",
+            "type": "bc.type/number-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "relayed"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/relay",
+      "version": "1.0.0"
+    }
+  ],
+  "contract": "team-node-v1",
+  "draft": {
+    "project": "A loop",
+    "team": {
+      "effects": [],
+      "forbidden": [
+        "external_write",
+        "payment",
+        "telemetry"
+      ],
+      "inputs": [],
+      "mode": "once",
+      "nodes": [
+        {
+          "id": "a",
+          "in": {
+            "x": "c.y"
+          },
+          "use": {
+            "capability": "relay",
+            "package": "bc-demo/relay",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "b",
+          "in": {
+            "x": "a.y"
+          },
+          "use": {
+            "capability": "relay",
+            "package": "bc-demo/relay",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "c",
+          "in": {
+            "x": "b.y"
+          },
+          "use": {
+            "capability": "relay",
+            "package": "bc-demo/relay",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "from": "c.y",
+          "name": "y"
+        }
+      ],
+      "purpose": "A loop",
+      "schema": "bc.team/1"
+    },
+    "template": "team/1"
+  },
+  "expect": {
+    "error": {
+      "code": "GRAPH_CYCLE",
+      "detail": {
+        "cycle": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "message": "These nodes feed each other in a loop: [\"a\",\"b\",\"c\"].",
+      "path": "/team/nodes/a",
+      "remedy": "Break the loop. Feedback across events uses a node's prior state, not an edge."
+    }
+  },
+  "name": "reject-cycle",
+  "schema": "bc.team-fixture/1"
+}

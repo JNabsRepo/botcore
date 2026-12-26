@@ -1,0 +1,101 @@
+{
+ "schema": "ss.fixture.flagship-deadline/1",
+ "status": "fictional, synthetic, shared by every workstream that shows or tests the flagship",
+ "provenance": {
+  "examples": "copied without change from contracts/Examples.json, key `deadline`",
+  "extension": "authored by integration on 2026-12-19. The spec (\u00a702 step 1) and AC-07 require a later correction after the chosen cutoff, and Examples.json gives no values for it. Nothing here overrides `examples`."
+ },
+ "examples": {
+  "zone": "UTC",
+  "source": "fictional reviewed terms",
+  "rule": "event at or before closing instant",
+  "old_a": "2026-10-01T17:00:00Z",
+  "new_a": "2026-10-01T16:00:00Z",
+  "b": "2026-10-01T17:00:00Z",
+  "revision_known": "2026-10-01T13:00:00Z",
+  "illustrative_event": "2026-10-01T16:30:00Z",
+  "expected": {
+   "at_1200": "no deadline difference known",
+   "at_1400": "deadlines differ",
+   "conditional_event_after_change": {
+    "a": false,
+    "b": true
+   },
+   "equivalence_claim_allowed": false
+  }
+ },
+ "extension": {
+  "correction_a": {
+   "id": "corr-a-1",
+   "contract": "a",
+   "says": "The revised closing time was withdrawn. Contract A closes at the original time.",
+   "restores_close": "2026-10-01T17:00:00Z",
+   "supersedes_revision_known": "2026-10-01T13:00:00Z",
+   "published": "2026-10-02T08:40:00Z",
+   "known": "2026-10-02T09:00:00Z",
+   "rule": "Knowledge time decides what an actor knew. Publication time alone never does."
+  },
+  "cutoffs": [
+   {
+    "cutoff": "2026-10-01T12:00:00Z",
+    "answer": "no deadline difference known",
+    "a_closes": "2026-10-01T17:00:00Z",
+    "b_closes": "2026-10-01T17:00:00Z",
+    "event_1630_counts": {
+     "a": true,
+     "b": true
+    },
+    "later_evidence": [
+     "revision known 2026-10-01T13:00:00Z",
+     "corr-a-1"
+    ]
+   },
+   {
+    "cutoff": "2026-10-01T14:00:00Z",
+    "label": "yesterday, the chosen cutoff",
+    "answer": "deadlines differ",
+    "a_closes": "2026-10-01T16:00:00Z",
+    "b_closes": "2026-10-01T17:00:00Z",
+    "event_1630_counts": {
+     "a": false,
+     "b": true
+    },
+    "later_evidence": [
+     "corr-a-1"
+    ]
+   },
+   {
+    "cutoff": "2026-10-02T08:50:00Z",
+    "label": "published but not yet known",
+    "answer": "deadlines differ",
+    "a_closes": "2026-10-01T16:00:00Z",
+    "b_closes": "2026-10-01T17:00:00Z",
+    "event_1630_counts": {
+     "a": false,
+     "b": true
+    },
+    "later_evidence": [
+     "corr-a-1"
+    ]
+   },
+   {
+    "cutoff": "2026-10-02T10:00:00Z",
+    "label": "today",
+    "answer": "no deadline difference known",
+    "a_closes": "2026-10-01T17:00:00Z",
+    "b_closes": "2026-10-01T17:00:00Z",
+    "event_1630_counts": {
+     "a": true,
+     "b": true
+    },
+    "later_evidence": []
+   }
+  ],
+  "invariants": [
+   "An answer for a cutoff never changes when later evidence arrives. The 14:00Z answer stays `deadlines differ` and lists corr-a-1 as later evidence.",
+   "equivalence_claim_allowed is false at every cutoff. Equal deadlines alone never allow an equivalence claim.",
+   "The 2026-10-02T08:50:00Z row separates publication from arrival: the correction exists but was not known, so the answer is unchanged.",
+   "Closing rule from Examples.json: an event counts when it is at or before the closing instant."
+  ]
+ }
+}

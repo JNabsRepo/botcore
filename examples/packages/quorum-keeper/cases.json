@@ -1,0 +1,33 @@
+{
+  "schema": "bc.cases/1",
+  "capability": "quorum",
+  "cases": [
+    {"id": "first-meeting-met", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-10-29T20:00:00.000000Z", "config": {"quorum_percent": 50},
+              "inputs": {"meeting": {"present": 6, "members": 10, "held_at": "2026-10-29T19:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"quorum": true, "missed_in_a_row": 0, "alert": null}, "reasons": ["quorum-met"]}},
+    {"id": "second-miss-in-a-row", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-11-05T20:00:00.000000Z", "config": {"quorum_percent": 50}, "sequence": 1,
+              "prior_state": {"misses": 1, "last_meeting": "2026-10-29T19:00:00.000000Z"},
+              "inputs": {"meeting": {"present": 4, "members": 10, "held_at": "2026-11-05T19:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"quorum": false, "missed_in_a_row": 2, "alert": {"text": "Quorum missed 2 meetings in a row.", "key": "quorum-missed-2026-11-05"}}, "reasons": ["quorum-missed"]}},
+    {"id": "repeated-meeting", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-11-05T20:00:00.000000Z", "config": {"quorum_percent": 50}, "sequence": 2,
+              "prior_state": {"misses": 0, "last_meeting": "2026-11-05T19:00:00.000000Z"},
+              "inputs": {"meeting": {"present": 9, "members": 10, "held_at": "2026-11-05T19:00:00.000000Z"}}},
+     "expect": {"status": "review", "outputs": {}, "reasons": ["out-of-order"],
+                "unknowns": [{"fact": "meeting.held_at", "why": "an earlier or repeated meeting arrived", "resolve": "a meeting held after the last one counted"}]}},
+    {"id": "empty-roll", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-11-05T20:00:00.000000Z", "config": {"quorum_percent": 50},
+              "inputs": {"meeting": {"present": 0, "members": 0, "held_at": "2026-11-05T19:00:00.000000Z"}}},
+     "expect": {"status": "review", "outputs": {}, "reasons": ["no-members"], "unknowns": [{"fact": "meeting.members", "why": "the roll is empty", "resolve": "a roll that lists the members"}]}},
+    {"id": "default-quorum", "kind": "golden",
+     "call": {"cutoff": null, "logical_at": "2026-10-29T20:00:00.000000Z", "config": {},
+              "inputs": {"meeting": {"present": 5, "members": 10, "held_at": "2026-10-29T19:00:00.000000Z"}}},
+     "expect": {"status": "ok", "outputs": {"quorum": true, "missed_in_a_row": 0, "alert": null}, "reasons": ["quorum-met"]}},
+    {"id": "percent-out-of-range", "kind": "negative",
+     "call": {"cutoff": null, "logical_at": "2026-11-05T20:00:00.000000Z", "config": {"quorum_percent": 0},
+              "inputs": {"meeting": {"present": 1, "members": 2, "held_at": "2026-11-05T19:00:00.000000Z"}}},
+     "expect": {"refused_by_host": "CONFIG_TYPE"}}
+  ]
+}

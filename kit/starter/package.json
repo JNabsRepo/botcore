@@ -1,0 +1,52 @@
+{
+  "schema": "bc.package/1",
+  "publisher": "{{publisher}}",
+  "id": "{{id}}",
+  "version": "0.1.0",
+  "edition": 1,
+  "name": "Reading above a limit",
+  "summary": "Says whether a reading is above a configured limit, and says when the reading came too late to know.",
+  "host": {"api": 1, "core": {"min": "{{host_min}}", "max": "{{host_max}}"}},
+  "parts": [
+    {"name": "cases", "role": "test-pack", "file": "cases.json"},
+    {"name": "tutor", "role": "tutor", "file": "tutor.md"},
+    {"name": "terms", "role": "terms", "file": "TERMS.md"}
+  ],
+  "types": [
+    {"schema": "bc.type-schema/1", "id": "{{publisher}}.type/reading-1",
+     "shape": {"kind": "object", "fields": {"value": {"kind": "integer", "min": -1000000, "max": 1000000}, "at": {"kind": "time"}}}},
+    {"schema": "bc.type-schema/1", "id": "{{publisher}}.type/limit-1",
+     "shape": {"kind": "object", "fields": {"limit": {"kind": "integer", "min": -1000000, "max": 1000000, "default": 30,
+       "description": "Readings above this value are reported as above."}}}},
+    {"schema": "bc.type-schema/1", "id": "{{publisher}}.type/verdict-1",
+     "shape": {"kind": "enum", "values": ["above", "at-or-below"]}}
+  ],
+  "capabilities": [
+    {
+      "schema": "bc.capability/2",
+      "name": "{{id}}",
+      "version": "1.0.0",
+      "execution": {"kind": "module", "part": "module"},
+      "inputs": [{"port": "reading", "type": "{{publisher}}.type/reading-1"}],
+      "outputs": [{"port": "verdict", "type": "{{publisher}}.type/verdict-1"}],
+      "config": {"type": "{{publisher}}.type/limit-1"},
+      "reasons": ["above-limit", "within-limit", "after-cutoff"],
+      "state": {"bytes": 0, "migrates_from": []},
+      "permissions": [
+        {"action": "read", "resource": "node-inputs"},
+        {"action": "propose", "resource": "node-outputs"}
+      ],
+      "limits": {"input_bytes": 4096, "output_bytes": 2048, "state_bytes": 0, "wall_ms": 1000, "memory_mib": 32},
+      "effects": []
+    }
+  ],
+  "rights": {"access": "free", "use": "personal-local", "redistribution": false, "terms": "terms"},
+  "explanation": {
+    "does": "Compares one reading with a limit you set and says above or at-or-below.",
+    "cannot": ["Fetch readings", "Know about readings taken after the cutoff"]
+  },
+  "evaluation": {"suite": "cases"},
+  "rollback": {"to": "prior-binding", "state": "retained"},
+  "support": {"route": "The author, through the place you got this package.", "boundary": "Local use. No service, no network, no account."},
+  "isolation": "trusted-same-user"
+}

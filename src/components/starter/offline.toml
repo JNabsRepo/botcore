@@ -1,0 +1,6 @@
+[net]
+offline = true
+[source.crates-io]
+replace-with = "reviewed"
+[source.reviewed]
+directory = "vendor"

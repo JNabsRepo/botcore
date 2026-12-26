@@ -1,0 +1,1 @@
+{"publisher":"tideline-lab","id":"notice-clock","version":"1.0.0","name":"Notice chronology","purpose":"Flag a replacement published before its baseline reached us.","capability":"notice-overlap","capability_version":"1.0.0","reasons":["order-unknown","crossed-notices","in-order"]}

@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Bot Core in your browser</title>
+<!-- Inline site palette and system font fallbacks keep the ZIP usable offline. -->
+<style>
+:root {
+  /* Spec v0.3 §3.7.1 palette (values sampled from the boards; approximate). */
+  --ss-paper: #fbf7ed;
+  --ss-paper-sunken: #efe9df;
+  --ss-canvas: #e7e5dd;
+  --ss-ink: #191c1b;
+  --ss-ink-muted: #555b56;
+  --ss-rule: #c4c2b6;
+  --ss-control-border: #7a7f78;
+  --ss-kicker: #a9361c;
+  --ss-signal: #c45a32;
+  --ss-lab: #2646a1;
+  --ss-lab-surface: #dfe7f8;
+  --ss-receipt: #d5e9d8;
+  --ss-receipt-ink: #225d45;
+  --ss-console: #212a29;
+  --ss-positive: #2f6b4f;
+  --ss-negative: #a33b2b;
+  --ss-focus: #2646a1;
+  /* Derived, not in §3.7.1: secondary text on ink and console (9.9:1 on ink). */
+  --ss-paper-muted: #c9c4bb;
+  /* Board 04's tan label fill (interpretation, claim labels); ink on it is 13:1. */
+  --ss-tan: #e6d6b8;
+}
+
+:root{color-scheme:light;--font-serif:"Stakes Serif",Georgia,"Times New Roman",serif;--font-sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{font:1.0625rem/1.55 system-ui,sans-serif;margin:0 auto;max-width:44rem;padding:1rem 1rem 4rem}
+h1{font-size:1.75rem;line-height:1.2}
+h2{font-size:1.25rem;margin:2rem 0 .5rem}
+label{display:block;font-weight:600;margin-top:.9rem}
+small{display:block;font-weight:400;opacity:.8}
+input,select,button,textarea{font:inherit;min-height:2.75rem;padding:.4rem .7rem;border:1px solid currentColor;border-radius:.35rem;max-width:100%}
+input,select,textarea{width:100%;margin-top:.25rem}
+summary{cursor:pointer;font-weight:600;padding:.7rem 0}
+input[type=checkbox]{width:1.5rem;min-height:1.5rem;height:1.5rem;margin:0 .6rem 0 0;flex:none}
+label.tick{display:flex;align-items:center;font-weight:400}
+button{cursor:pointer;margin:1rem .5rem 0 0}
+button.main{font-weight:700;border-width:2px}
+a{color:inherit}
+:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+.two{display:grid;gap:0 1rem;grid-template-columns:1fr 1fr}
+@media(max-width:26rem){.two{grid-template-columns:1fr}}
+#answer{border:2px solid currentColor;border-radius:.35rem;padding:1rem;margin-top:1rem}
+#answer strong{display:block;font-size:2rem;line-height:1.1}
+#answer pre,.lines{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:.5rem 0 0}
+#keep{border-left:4px solid currentColor;padding-left:.75rem;margin-top:1.5rem}
+#keep h2{margin-top:0}
+#lines{max-height:14rem;overflow-y:auto}
+.lines{font-family:ui-monospace,monospace;font-size:.9rem}
+#brought{white-space:pre-line}
+#bots{list-style:none;padding:0;margin:0}
+#bots button{display:block;width:100%;margin-top:.5rem;text-align:left}
+#bots [aria-current]{border-width:2px;font-weight:700}
+.wrong{font-weight:700;border-left:4px solid currentColor;padding-left:.75rem;margin-top:1rem}
+li{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+/* Bot Core shares the publication’s type and controls. */
+html{background:var(--ss-paper);color:var(--ss-ink);scroll-padding-top:.75rem}
+body{font:1.0625rem/1.5 var(--font-serif);max-width:66rem;padding:0 1rem 4rem;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border-bottom:2px solid var(--ss-ink);padding:.4rem 0}
+header a{font:600 .9rem/1.3 var(--font-sans);display:inline-flex;align-items:center;min-height:2.75rem}
+header a:first-child{font:1.75rem/1.05 var(--font-serif);color:var(--ss-ink);text-decoration:none;letter-spacing:-.04em}
+a,summary{color:var(--ss-kicker);text-underline-offset:.18em;text-decoration-thickness:1px}
+main{max-width:42rem;margin:auto;padding-top:1.25rem}
+h1,h2,h3{font-family:var(--font-serif);letter-spacing:-.015em;line-height:1.12}
+h1{font-size:clamp(1.88rem,4vw,2.625rem);margin:0 0 .6rem}
+h2{font-size:1.5rem;margin:1.5rem 0 .5rem}
+h3{font-size:1.25rem;margin:0 0 .5rem}
+p{margin:.5rem 0}
+small{color:var(--ss-ink-muted);font:400 .9rem/1.45 var(--font-sans);opacity:1;margin:.25rem 0}
+p:empty{margin:0}
+.meta,.tested{font:500 .875rem/1.5 var(--font-sans);color:var(--ss-ink-muted)}
+.meta{margin:.75rem 0}
+.guides{border-top:1px solid var(--ss-rule)}
+.guides details,#back{border-bottom:1px solid var(--ss-rule)}
+summary{font:600 .95rem/1.4 var(--font-sans);color:var(--ss-ink);padding:.75rem 0;min-height:2.75rem}
+details[open]{padding-bottom:.75rem}
+ul,ol{padding-left:1.25rem}
+#yours,#lost,#made,#rule{margin-top:1.25rem}
+#rule>h2,#made>h2:first-child{margin:0 0 .5rem}
+#back details{margin:0}
+#example{margin:.25rem 0 .25rem}
+label,.wrong,#filled,#brought{font:600 1rem/1.5 var(--font-sans)}
+label{margin-top:1.125rem}
+label.tick{min-height:2.75rem}
+input,select,button,textarea{font:400 1rem/1.375 var(--font-sans);border:1px solid var(--ss-control-border);border-radius:0;background:var(--ss-paper);color:var(--ss-ink);padding:.625rem .75rem;min-width:0}
+input[type=checkbox]{accent-color:var(--ss-ink)}
+button{font-weight:600;line-height:1.4;display:inline-block;max-width:100%;margin:.5rem .25rem 0 0;border-color:var(--ss-ink);cursor:pointer;overflow-wrap:anywhere}
+button:hover,summary:hover{background:var(--ss-paper-sunken)}
+button.main,#example,#back button:not([type=button]){background:var(--ss-ink);color:var(--ss-paper);min-height:3rem;border:1px solid var(--ss-ink);font-weight:600}
+button.main:hover,#example:hover,#back button:not([type=button]):hover{background:var(--ss-kicker)}
+#over,#over-all,#lost-over{color:var(--ss-kicker);border-color:currentColor}
+#answer,#keep,#lost,.download{border-radius:0;padding:1rem;background:var(--ss-paper-sunken);border:0;border-left:3px solid var(--ss-kicker);margin:1.25rem 0}
+#answer{border-top:2px solid var(--ss-ink);border-left:0}
+#answer strong{font:700 2rem/1.1 var(--font-serif)}
+#answer pre,#reports,#question{font:500 1rem/1.5 var(--font-sans);font-variant-numeric:tabular-nums}
+#question{font-weight:650}
+#keep .lines,#ask-many,#ask-chat{background:var(--ss-paper);padding:.75rem;border:1px solid var(--ss-rule)}
+#copy-ask,#copy-many{margin-bottom:.5rem}
+#transfer{margin-bottom:1rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--ss-control-border)}
+#fix + #keep{margin-bottom:1.5rem}
+#bots [aria-current]{background:var(--ss-paper-sunken);border-left:.25rem solid var(--ss-kicker)}
+.footlinks{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;font:600 .95rem/1.35 var(--font-sans)}
+.footlinks a{display:inline-flex;align-items:center;min-height:2.75rem}
+.wrong,#filled,#brought{border-left:3px solid var(--ss-kicker);padding:.6rem .875rem;margin:1rem 0;background:var(--ss-paper-sunken)}
+#made:not([hidden]) + .download{display:none}
+#rule[hidden] + #made[hidden] + .download{display:block}
+:focus-visible{outline:3px solid var(--ss-focus);outline-offset:3px}
+:target{scroll-margin-top:1rem}
+@media(max-width:32rem){button.main,#example,#back button:not([type=button]){width:100%;margin-right:0}.two{grid-template-columns:1fr}}
+@media(min-width:54rem){
+ body{padding:0 2rem 4rem;max-width:70rem}
+ main{max-width:none;display:grid;grid-template-columns:minmax(0,42rem) minmax(0,20rem);column-gap:2rem;align-items:start;align-content:start;padding-top:2rem}
+ main>*{grid-column:1;min-width:0}
+ main>.guides{grid-column:2;grid-row:1/99;align-self:start;margin-top:.375rem}
+ .guides details{font-size:1rem}
+ #back{border-top:1px solid var(--ss-rule);margin-top:.5rem}
+ .guides details[open]{padding:0 0 .5rem}
+}
+@media(forced-colors:active){button{border:1px solid ButtonText!important}:focus-visible{outline:3px solid Highlight}#answer,#keep{border:2px solid CanvasText}}
+</style>
+</head>
+<body>
+<header><a href="https://sloppystakes.co/">Sloppy Stakes</a><a href="https://sloppystakes.co/edge/bot-core">About Bot Core</a></header>
+<main>
+<div class="intro">
+<h1>Bot Core in your browser</h1>
+<p>Give Bot Core a rule and a report. It shows what counted and answers YES, NO, WAIT or REVIEW.</p>
+<p>Bot Core can’t look up or verify reports, send messages, connect to a market or trade.</p>
+<p class="meta">Free. No account or download needed. You must be 18 or older. See the <a href="https://sloppystakes.co/terms">Sloppy Stakes Terms</a>.</p>
+</div>
+<aside class="guides">
+<details><summary>What the four answers mean</summary>
+<ul>
+<li><strong>YES.</strong> Your source’s final number meets the rule.</li>
+<li><strong>NO.</strong> Your source’s final number doesn’t meet the rule.</li>
+<li><strong>WAIT.</strong> There’s no final report from your source yet. Bot Core lists early numbers and reports from other sources but sets them aside.</li>
+<li><strong>REVIEW.</strong> Your source gave different final numbers. Check whether one corrects the other before you choose a correction.</li>
+</ul>
+<p><strong>What if a final count comes in late?</strong> Suppose your source, <strong>Office</strong>, gives a final count of 190 before the deadline and 214 after it. Type <strong>Office</strong> and <strong>190</strong>, then press <strong>Tell my bot</strong>. Repeat with <strong>Office</strong> and <strong>214</strong>. You’ll see <strong>REVIEW</strong>. Both counts are final and they disagree.</p>
+<p>If your question counts only what was known by the deadline, leave 214 out. If you just sent it, press <strong>Take back the last report</strong>. If 214 counts and Office says it corrects 190, press <strong>Office-2 (214) corrects Office-1 (190)</strong>.</p>
+<p><strong>Were both towns at 90 or more?</strong> Make two bots, one per town. Choose <strong>at least</strong> and type <strong>90</strong> for each. Send <strong>91</strong> to one and you’ll see <strong>YES</strong>. Send <strong>89</strong> to the other and you’ll see <strong>NO</strong>. You combine the answers yourself. One town fell short, so the answer for both is no.</p></details>
+<details><summary>If you use a screen reader or a keyboard</summary>
+<p>Press <strong>Make my bot</strong> to move to your rule. Tab to <strong>Who reported it?</strong> and <strong>What number did they give?</strong> After you send a report with <strong>Tell my bot</strong>, focus moves to the answer and the reason.</p></details>
+</aside>
+<noscript><p class="wrong">This page needs JavaScript. Open it in a browser with JavaScript enabled. If you opened a file on your phone, try a computer.</p></noscript>
+<p class="wrong" id="broken" hidden></p>
+
+<section id="lost" hidden>
+<h2>A bot you saved here</h2>
+<p>This page can’t open the bot below. Its last answer may be wrong. Press <strong>Copy it</strong> and paste the lines into a note before you delete the bot. Fix the problem shown below, then make the bot again.</p>
+<pre class="lines" id="lost-lines" tabindex="0"></pre>
+<button type="button" id="lost-copy">Copy it</button>
+<button type="button" id="lost-over">Delete it</button>
+<p id="lost-copied" role="status"></p>
+</section>
+
+<p id="brought" role="status" hidden></p>
+<section id="yours" hidden>
+<h2>Your bots</h2>
+<p>Press a bot to open it.</p>
+<ul id="bots"></ul>
+<div id="all" hidden>
+<p><strong>Copy all my bots</strong> copies every bot in this list. For just one, open it and press <strong>Copy this bot</strong> under <strong>Keep a copy</strong>.</p>
+<button type="button" id="copy-all">Copy all my bots</button>
+<p class="lines" id="copied-all" role="status"></p>
+<p>To delete every bot in the list, press the button below, then confirm. You’ll need a copy to get them back.</p>
+<button type="button" id="over-all">Delete all my bots</button>
+</div>
+</section>
+
+<form id="back" autocomplete="off">
+<details><summary>Paste lines for one or more bots</summary>
+<label>Paste the lines you copied<small>To start or restore bots, paste every line, starting with ./botcore --bot new. Give each bot its own name. To update bots already here, paste just the new ./botcore --bot tell lines.</small><textarea id="kept-lines" rows="4" required></textarea></label>
+<p class="wrong" id="back-wrong" role="alert" hidden></p>
+<button>Load bots</button>
+<p>Lines from Bot Core or a chat work here. Check each line before you load it. If a report looks like a chat’s sample, the page leaves it out and tells you.</p>
+<p><strong>Making a bot for each of 30 games?</strong> Copy this into an AI chat and add your list at the end. Check the names and numbers, then paste the lines above and press <strong>Load bots</strong>.</p>
+<button type="button" id="copy-many">Copy the prompt</button>
+<p id="copied-many" role="status"></p>
+<pre class="lines" id="ask-many" tabindex="0">Write one line like this for each game in my list. Give each game its own name, such as game-1 and game-2. Change the source, the game and the number to mine. More than 44.5 is more-than 44.5. Use a dash for every space inside a name.
+./botcore --bot new game-1 League-Site Jets-at-Bills-Sunday total-points more-than 44.5 points
+When I send you the final scores, add the two scores of each game and write one line like this for it, with the name it already has:
+./botcore --bot tell game-1 League-Site 51
+My list:</pre>
+<p>When the scores come in, ask the chat for the report lines. Paste just the new ./botcore --bot tell lines and press <strong>Load bots</strong>. Each score goes to the bot with that name. See every answer under <strong>Your bots</strong>.</p>
+<p>Can’t find a bot? Check the browser where you made it. A chat app may use its own browser. Copy the lines there and paste them here. On the web, you can also press <strong>Copy a link to this bot</strong> and open the link here.</p>
+</details>
+</form>
+
+<form id="rule" autocomplete="off">
+<h2>1. Your rule</h2>
+<p id="filled" role="status" hidden></p>
+<p>Did Maple Hollow get at least 5 inches of snow on Friday? Try this fictional rule or write your own.</p>
+<button type="button" id="example">Fill in an example</button>
+<details id="chat"><summary>Have an AI chat fill in the boxes</summary>
+<p>Paste this into a chat and replace the last line with your question. Open the link it gives you. A chat can make mistakes, so check every box before you press <strong>Make my bot</strong>. That also sends any reports in the link to your bot. Don’t type them again.</p>
+<button type="button" id="copy-ask">Copy the prompt</button>
+<p id="copied-ask" role="status"></p>
+<pre class="lines" id="ask-chat" tabindex="0">Make me one link that opens my question as a Bot Core rule. After `#new`, put a `/` before each of these: who reports the number, what it's about and when, what's being measured, the comparison, the number and its unit. The comparison is at-least, more-than, exactly, at-most, less-than or between. Use a dash for every space and leave out apostrophes and commas. Over 5 or above 5 is more-than/5, so 5 itself is no. 5 or more is at-least/5, so 5 is yes. Follow my question, not the number that came in. If I'm asking whether something happened, count it, such as parcels-delivered/at-least/1. For a game's total, add both scores, so 3 to 1 is 4. For how much a side won by, take one from the other, so it's 2. For a time, count seconds, so under 4 hours is less-than/14400/seconds and 3:58:21 is 14301. For a fall, use a minus, so down 5% or more is at-most/-5. Write each number as it was said, such as 5 or 4.5, with no commas and nothing joined to it. This link asks if Maple Hollow got at least 5 inches of snow on Friday, by the town office:
+https://sloppystakes.co/edge/bot-core/try#new/Maple-Hollow-Office/Maple-Hollow-Friday/snowfall/at-least/5/inches
+Ask me who I trust to report the number if I haven't said. If I tell you what someone reported, add it to the end, like &amp;tell/Maple-Hollow-Office/6, once for each report. If the final number is still to come, end that one with /draft, like &amp;tell/Maple-Hollow-Office/6/draft. If a later final number corrects an earlier one, add both. End the later one with /replaces/, the source and which of its reports was wrong, so -1 is its first, like &amp;tell/Maple-Hollow-Office/6&amp;tell/Maple-Hollow-Office/4/replaces/Maple-Hollow-Office-1. If their number is in another unit than my rule, put the unit after it, like &amp;tell/Airport/84/F, and tell me to press the button the page gives me. For a range, write between/40/and/45 in place of at-least/5. Both 40 and 45 count as yes. If one end doesn't count, write more-than/40/and/at-most/45 or at-least/40/and/less-than/45. The link fills in the boxes, so tell me to check them and press Make my bot. The bot gets every report in the link then, so tell me not to type one again.
+My question: did it snow at least 5 inches in my town on Friday?</pre>
+</details>
+<label>Who do you trust to report the number?<small>Use the source’s name, such as Maple Hollow Office. Only reports from this source count.</small><input id="source" required></label>
+<label>What is it about?<small>Give the place and day, like Maple Hollow Friday. Use a new bot for another day. If there’s no date, a name like Library vote works.</small><input id="event" required></label>
+<label>What’s being counted or measured?<small>Try snowfall, yes votes or people. Use one bot per number. To check whether a parcel arrived, count parcels delivered and choose at least 1.</small><input id="measure" required></label>
+<label>The answer is yes when it’s…<small>Does 47 count? For more than 47, it’s NO. For at least 47, it’s YES. For a range, decide whether each end counts.</small><select id="comparison">
+<option value="at-least">at least this number (this or more)</option>
+<option value="more-than">more than this number (over, above)</option>
+<option value="exactly">exactly this number</option>
+<option value="at-most">at most this number (this or less)</option>
+<option value="less-than">less than this number (under, below)</option>
+<option value="between">between two numbers, counting both</option>
+<option value="more-than at-most">higher end counts, lower doesn’t, between two numbers</option>
+<option value="at-least less-than">lower end counts, higher doesn’t, between two numbers</option>
+<option value="more-than less-than">neither end counts, between two numbers</option>
+</select></label>
+<div class="two">
+<label><span id="target-name">Number</span><small id="target-help">Such as 5, 4.5 or -3.</small><input id="target" required inputmode="text"></label>
+<label id="to-box" hidden>Higher number<small id="to-help"></small><input id="to" inputmode="text"></label>
+<label>Unit<small>Optional. Try inches, C, F or million dollars. If a report uses a different unit, include it when you send the number.</small><input id="unit"></label>
+</div>
+<details><summary>Units, times and amounts</summary>
+<p>Choose one unit for the rule. Here’s how to write each amount in that unit.</p>
+<table style="width:100%;text-align:left;border-spacing:.4rem .5rem;font-size:1rem;font-variant-numeric:tabular-nums">
+<thead><tr><th scope="col">What you saw</th><th scope="col">Unit</th><th scope="col">Number</th></tr></thead>
+<tbody>
+<tr><td>4 hours</td><td>minutes</td><td>240</td></tr>
+<tr><td>2 h 9 min 41 s</td><td>seconds</td><td>7781</td></tr>
+<tr><td>10:30 AM</td><td>minutes</td><td>630</td></tr>
+<tr><td>$12.4K</td><td>dollars</td><td>12400</td></tr>
+<tr><td>$98.4M</td><td>million dollars</td><td>98.4</td></tr>
+<tr><td>⅔ of 9 votes</td><td>votes</td><td>6</td></tr>
+<tr><td>21 ft 10 in</td><td>inches</td><td>262</td></tr>
+<tr><td>84 F</td><td>C</td><td>28.89</td></tr>
+<tr><td>31 C</td><td>F</td><td>87.8</td></tr>
+</tbody>
+</table>
+<p>For a report in another unit, you can type it as you saw it. For example, type <strong>84 F</strong> for a rule in C. Press <strong>Tell my bot</strong>, then <strong>Send 28.89</strong>. For <strong>31 C</strong> and a rule in F, press <strong>Send 87.8</strong>.</p>
+<ul>
+<li><strong>Elapsed time.</strong> Four hours is 14400 seconds. For 2:09:41, add 7200 seconds for the hours, 540 for the minutes and 41 for the seconds.</li>
+<li><strong>Time of day.</strong> Count minutes from midnight. For a span from 11 PM Friday to 3 AM Saturday, use 1380 to 1620. Add 1440 to Saturday’s minutes. At 1:20 AM Saturday, that’s 1520.</li>
+<li><strong>Feet and inches.</strong> Multiply the feet by 12, then add the inches. For 21 feet 10 inches, that’s 252 plus 10.</li>
+<li><strong>A record.</strong> Choose <strong>more than</strong> to beat a high. A tie gives NO.</li>
+<li><strong>A rise.</strong> From $1,200 to $1,260 is up $60. Divide 60 by 1200 and multiply by 100. Type <strong>5</strong> and use <strong>percent</strong>. For a rule in dollars, at least 5% above $1,200 means at least <strong>1260</strong>. More than 5% means more than <strong>1260</strong>.</li>
+<li><strong>A fall of 5% or more.</strong> Choose <strong>at most</strong>, type <strong>-5</strong> and use <strong>percent</strong>. If you report <strong>-4.2</strong>, you’ll see <strong>NO</strong>. A fall of 4.2% is too small.</li>
+<li><strong>Did the show happen?</strong> Choose <strong>at least 1</strong> and leave Unit empty. Send <strong>1</strong> if it went ahead or <strong>0</strong> if it was canceled.</li>
+<li><strong>Any sailings?</strong> Choose <strong>more than</strong> and type <strong>0</strong>.</li>
+<li><strong>Any rain or snow?</strong> A trace means some fell but too little to measure. If a trace counts, measure days with rain or snow, choose <strong>at least 1</strong> and leave Unit empty. Otherwise, measure rainfall or snowfall and use <strong>more than 0</strong> inches.</li>
+
+
+</ul></details>
+<p class="wrong" id="rule-wrong" role="alert" hidden></p>
+<button class="main">Make my bot</button>
+</form>
+<section id="made" hidden>
+<h2>Your bot’s rule</h2>
+<p id="question" tabindex="-1"></p>
+<div id="in-plain" hidden>
+<p id="reads"></p>
+<button type="button" id="to-plain">Use plain numbers from now on</button>
+</div>
+<p id="misread" hidden></p>
+<button type="button" id="change">Change the rule</button>
+<button type="button" id="like">Make one like it for another day</button>
+<p class="meta">A new bot for another day keeps the source, measurement, number and unit. You fill in the event.</p>
+<div id="keep">
+<h2>Keep a copy</h2>
+<p id="why"></p>
+<button type="button" id="copy">Copy this bot</button>
+<button type="button" id="copy-link">Copy a link to this bot</button>
+<p id="copied" role="status"></p>
+<div id="transfer">
+<h3>Continue on your computer</h3>
+<p>Press <strong>Copy this bot</strong> above. Save the lines in a note. Unzip the download, follow setup, then run your lines in order in the program folder. On Windows, replace <code>./botcore</code> with <code>.\botcore.exe</code>.</p>
+<p>One free ZIP includes the Windows, Mac and Linux programs. A pack needs the download. This browser page can’t open packs.</p>
+<div class="footlinks"><a href="{{address}}/archive/refs/heads/main.zip">Download Bot Core free (ZIP)</a><a href="{{address}}">Setup on GitHub</a></div>
+<p class="meta">You’ll need an internet connection to open these links.</p>
+</div>
+<pre class="lines" id="lines" tabindex="0"></pre>
+<details><summary>How this page keeps your bot</summary>
+<p id="kept"></p>
+<p><strong>On another device.</strong> Press <strong>Copy this bot</strong> for this rule and its reports. With two or more bots, <strong>Copy all my bots</strong> under <strong>Your bots</strong> takes the whole list. Paste the lines into a note or send them to yourself.</p>
+<p><strong>To load a copy,</strong> open this page where you want to use it. If a bot is open, press <strong>Make or bring back another bot</strong>. Open <strong>Paste lines for one or more bots</strong> above <strong>1. Your rule</strong>. Paste the lines and press <strong>Load bots</strong>. The same lines work in the downloaded program or a chat that can run it.</p>
+<p><strong>To share on the web,</strong> send a link. Anyone with it can read your rule and every report in it. They press <strong>Make my bot</strong> to see the answer. The link can’t tell them if a report is true.</p>
+<p><strong>Copies stay separate.</strong> Each browser and profile keeps its own bots. If you share a bot, enter reports on one device. Send a fresh link or copy the latest lines after each change to update the other copy.</p></details>
+
+</div>
+<form id="tell" autocomplete="off">
+<h2>2. Add a report</h2>
+<label>Who reported it?<small>Use the source of the figures, even if you did the math. Its name must match the one in your rule for the report to count.</small><input id="who" required list="sources"></label><datalist id="sources"></datalist>
+<label>What number did they give?<small>Type a number like 6 or 4.5, or try 999K, 4 3/4, 13 cm or 36 knots. Press Tell my bot. If a Send button appears, check the number and press it to record the report.</small><input id="value" required inputmode="text"></label>
+<details><summary>What number should I send?</summary>
+<ul>
+<li><strong>Margin of more than 7 points.</strong> The score is 27 to 20. Subtract 20 from 27 and type <strong>7</strong>. You’ll see <strong>NO</strong>. Seven isn’t more than 7. For a game total, add both scores. A score of 3 to 1 gives <strong>4</strong>.</li>
+<li><strong>Weight of less than 2 kg.</strong> Type <strong>4.2 lb</strong>. Press <strong>Tell my bot</strong>, then <strong>Send 1.91</strong>. You’ll see <strong>YES</strong>.</li>
+<li><strong>Wind of at least 40 mph.</strong> Type <strong>36 knots</strong>. Press <strong>Tell my bot</strong>, then <strong>Send 41.43</strong>. You’ll see <strong>YES</strong>.</li>
+<li><strong>Average of at least 85.</strong> Add 84, 88 and 86, then divide by 3. Type <strong>86</strong>. You’ll see <strong>YES</strong>.</li>
+<li><strong>Movie opening of at least 10 million dollars.</strong> Your source reports $9,870,000. In millions, that’s 9.87. Type <strong>9.87</strong>. You’ll see <strong>NO</strong>.</li>
+<li><strong>A fall of 5% or more.</strong> For a rule of at most -5 percent, type <strong>-4.2</strong>. You’ll see <strong>NO</strong>.</li>
+<li><strong>Time.</strong> Four hours and 45 minutes is <strong>285</strong> minutes. A time of 3:58:21 is <strong>14301</strong> seconds. For a clock time, include AM or PM. Type <strong>1:15 PM</strong> and the page shows <strong>795</strong> minutes after midnight. If that’s how your rule counts, send <strong>795</strong>.</li>
+<li><strong>Several days.</strong> For a total, add the numbers first. For 1.5 inches on one day and 3 on the next, send <strong>4.5</strong>.</li>
+<li><strong>T on a weather report.</strong> That’s a trace, too little to measure. For an amount like at least 0.5 inches, send <strong>0</strong>. If you’re counting days with rain or snow, send <strong>1</strong> if a trace counts or <strong>0</strong> if it doesn’t.</li>
+<li><strong>Earthquake.</strong> For M4.4, leave out the M and type <strong>4.4</strong>.</li>
+<li><strong>A late report.</strong> If the deadline has passed, check which numbers count. See the 190 and 214 example under <strong>What the four answers mean</strong>.</li>
+</ul></details>
+<label class="tick"><input type="checkbox" id="draft"><span>It’s an early number. The final one comes later.<small>Leave this unchecked for a final number, even if the source might correct it later.</small></span></label>
+<p class="wrong" id="tell-wrong" role="alert" hidden></p>
+<div id="tell-fix"></div>
+<button class="main">Tell my bot</button>
+</form>
+<div id="answer" role="status" tabindex="-1"></div>
+<div id="fix"></div>
+<h2>Reports so far</h2>
+<ol id="reports"></ol>
+<p id="none">None yet.</p>
+<button type="button" id="undo" hidden>Take back the last report</button>
+<p>Have lines to paste? Press the button below. Then open <strong>Paste lines for one or more bots</strong> above <strong>1. Your rule</strong>.</p>
+<button type="button" id="another">Make or bring back another bot</button>
+<p>To delete just this bot, press the button below, then confirm. You’ll need a copy to get it back.</p>
+<button type="button" id="over">Delete this bot</button>
+</section>
+<div class="download">
+<h2 style="margin-top:0">Use Bot Core on your computer</h2>
+<p>One free ZIP includes the Windows, Mac and Linux programs. A pack needs the download. This browser page can’t open packs.</p>
+<div class="footlinks"><a href="{{address}}/archive/refs/heads/main.zip">Download Bot Core free (ZIP)</a><a href="{{address}}">Setup on GitHub</a></div>
+</div>
+<p class="tested"><strong>Tested</strong> in Chrome, Edge, Firefox and WebKitGTK on Linux.</p>
+</main>
+
+<script>
+"use strict";
+const WASM = "{{WASM}}", KEY = "bot-core-in-your-browser/1", LOST = KEY + "/lost", MOST = 200; // Reports in one bot, as in src/lib.rs.
+const $ = (id) => document.getElementById(id);
+const NAME = /^[a-z0-9]([\w.-]{0,60}[a-z0-9])?$/i;
+const RULE = ["source", "event", "measure", "comparison", "target", "to", "unit"];
+// The bots saved here, the last one used first, and the open one. A bot with no rule is still being made.
+const blank = () => ({ rule: null, reports: [] });
+let core, bots = [], bot = blank(), saves = true;
+
+const told = (r) => [r.who, r.value, ...(r.unit ? [r.unit] : []), ...(r.draft ? ["--draft"] : []), ...(r.replaces ? ["--replaces", r.replaces] : [])];
+// The rule as a person types it. "more-than at-most" goes around its first
+// number: more-than 40 and at-most 45.
+function spoken(rule) {
+  const [first, second] = (rule.comparison || "").split(" "), it = (k) => (rule[k] || "").trim();
+  return [it("source"), it("event"), it("measure"), first, it("target"), ...(it("to") ? ["and", ...(second ? [second] : []), it("to")] : []), ...(it("unit") ? [it("unit")] : [])];
+}
+// The reports from the one at fresh on are being typed now, or come in a
+// link. A number in one that may mean something else is asked about first.
+function ask(rule, reports, fresh) {
+  const words = Array.isArray(rule) ? rule : spoken(rule);
+  const lists = reports.map(told);
+  const raw = new TextEncoder().encode(JSON.stringify({ schema: "bc.bot.web/1", name: "my-bot", rule: words, reports: lists, new: fresh }));
+  const at = core.bc_bot_input(raw.length);
+  if (!at) return { ok: false, message: "This page can’t read that much at once. Nothing was saved. Try a shorter rule or fewer reports." };
+  new Uint8Array(core.memory.buffer, at, raw.length).set(raw);
+  const out = core.bc_bot_run();
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(core.memory.buffer, out, core.bc_bot_len())));
+}
+// What the page keeps: each name and number as Bot Core reads it, so O'Hare
+// is OHare in the rule, in every report and in the lines to copy.
+const ruleOf = (reply) => Object.fromEntries(RULE.map((k) => [k, String(reply.result.rule[k] ?? "")]));
+const reportOf = ({ who, value, unit }, given) => { return { ...given, who, value: String(value), ...(unit ? { unit } : {}) }; };
+// The rule and every report as Bot Core reads them. A rule that says 45 tenths
+// stays that way, so the page reads its reports as the program does.
+const taken = (reply, given) => ({ rule: ruleOf(reply), reports: given.map((r, i) => reportOf(reply.result.steps[i], r)) });
+// The same bot in plain numbers, with the same answers.
+const inPlain = (reply, given) => (reply.result.plain ? taken({ result: { rule: reply.result.plain, steps: reply.result.steps.map((s) => ({ ...s, ...s.plain })) } }, given.map((r, i) => ({ ...r, unit: reply.result.steps[i].plain.unit }))) : taken(reply, given));
+const plainly = (b) => ({ ...b, ...inPlain(ask(b.rule, b.reports), b.reports) });
+// Reports given under one rule, for another one. A rule that says 45 for 4.5
+// reads 6 as 0.6, so a 6 from any other bot has to be "6.0" there.
+function moved(reports, from, to) {
+  if (!reports.length || low(from.unit) === low(ruleOf(to).unit)) return reports;
+  const given = plainly({ rule: from, reports }).reports;
+  return to.result.plain ? given.map((r) => ({ ...r, value: r.value.includes(".") ? r.value : r.value + ".0" })) : given;
+}
+// Bot Core's own words, without the lines for a terminal.
+const plain = (text) => text.replace(/\s+Check\s+it\s+here\./, "").replace(/\s+Check the id in[^.]*\./, "").split("\n").filter((l) => !/^(\.\/botcore|Saved answer|For example$|To type plain numbers,|If \S+ corrects )/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+const say = (id, text) => { $(id).textContent = text || ""; $(id).hidden = !text; };
+const typed = (words) => "./botcore --bot " + words.map((w) => w.trim().replace(/\s+/g, "-")).join(" ");
+
+// A bot is named after what it's about, so its lines seldom meet another bot
+// with the same name, here or in the program.
+const nameFor = (rule) => rule.event.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").slice(0, 40).replace(/-$/, "") + "-bot";
+// That name, or the first one after it that nobody uses.
+function unused(name, used) { let free = name; for (let n = 2; used.some((u) => low(u) === low(free)); n++) free = `${name}-${n}`; return free; }
+
+function written(b, name = b.name || nameFor(b.rule)) {
+  return [typed(["new", name, ...spoken(b.rule)]),
+    ...b.reports.map((r) => typed(["tell", name, ...told(r)]))].join("\n");
+}
+
+// A button that tells the bot one more report.
+function offer(words, report, where = $("fix")) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = words;
+  b.onclick = () => {
+    const reply = ask(bot.rule, [...bot.reports, report], bot.reports.length);
+    say("tell-wrong", reply.ok ? "" : plain(reply.message));
+    if (reply.ok) { bot.reports.push(reportOf(reply.result.steps.at(-1), report)); keep(); if (where.id === "tell-fix") $("tell").reset(); show(true); }
+  };
+  where.append(b);
+}
+
+// Deleting takes two presses of one button. Opening another bot in between
+// starts over, so the second press can't delete the wrong one.
+let sure = "";
+const askAgain = (id, words) => { calm(); sure = id; $(id).textContent = words; };
+const calm = () => { sure = ""; $("over").textContent = "Delete this bot"; $("over-all").textContent = "Delete all my bots"; };
+function show(focus) {
+  calm();
+  const made = !!bot.rule;
+  $("yours").hidden = bots.length < (made ? 2 : 1); $("all").hidden = bots.length < 2;
+  $("bots").replaceChildren(...bots.map((b) => {
+    const { question, steps } = ask(b.rule, b.reports).result, open = document.createElement("button"), li = document.createElement("li");
+    open.type = "button"; open.textContent = `${steps.length ? steps.at(-1).verdict : "No answer yet"} · ${question}`;
+    if (b.name === bot.name) open.setAttribute("aria-current", "true");
+    open.onclick = () => { bot = b; waiting = []; unlink(); note(); show(true); };
+    li.append(open); return li;
+  }));
+  $("rule").hidden = made; $("back").hidden = made; $("made").hidden = !made;
+  if (!made) return;
+  const reply = ask(bot.rule, bot.reports), { question, steps, note: reads } = reply.result, last = steps.at(-1);
+  $("question").textContent = question;
+  say("misread", plain(reply.result.misread || "")); $("reads").textContent = reads ? plain(reads) : ""; $("in-plain").hidden = !reads;
+  $("sources").replaceChildren(...[...new Set([bot.rule.source, ...bot.reports.map((r) => r.who)])].map((s) => new Option(s)));
+  const box = $("answer"); box.replaceChildren();
+  // An older bot can hold a number it would ask about today. The question comes first.
+  const asks = (last && last.asks) || "";
+  if (asks) { const p = document.createElement("p"); p.textContent = plain(asks).replace(/\n/g, " "); box.append(p); }
+  const word = document.createElement("strong"); word.textContent = last ? last.verdict : "No answer yet"; box.append(word);
+  const why = document.createElement("pre");
+  why.textContent = last ? plain((asks ? last.message.replace(asks, "") : last.message).split("\n\n").slice(1).join("\n\n")).split("\n").slice(1).join("\n") : "Enter a report above and press Tell my bot.";
+  box.append(why);
+  $("fix").replaceChildren(); $("tell-fix").replaceChildren();
+  // 84 F from a link, to a bot that counts C, is set aside, and 28.89 is the same thing. That's one press.
+  if (last && last.send) offer(`Send ${last.send}`, { ...bot.reports.at(-1), value: last.send, unit: "" });
+  if (last && last.reason === "conflicting-finals") {
+    const p = document.createElement("p"); p.textContent = "The final numbers disagree. Did one report correct another? If so, choose the correction below."; $("fix").append(p);
+    // Any of the finals that disagree can be the correction, not only the last.
+    const said = Object.fromEntries(steps.map((s, i) => [s.id, bot.reports[i]])), read = Object.fromEntries(steps.map((s) => [s.id, (s.plain || s).value]));
+    for (const later of [...last.used].reverse()) for (const earlier of last.used) {
+      if ($("fix").children.length > 6 || last.used.indexOf(earlier) >= last.used.indexOf(later) || Number(read[earlier]) === Number(read[later])) continue;
+      offer(`${later} (${read[later]}) corrects ${earlier} (${read[earlier]})`, { ...said[later], replaces: earlier });
+    }
+  }
+  $("reports").replaceChildren(...steps.map((s) => { const li = document.createElement("li"); li.textContent = plain(s.message.split("\n\n")[0]).replace(" received.", ".").replace(/\.?$/, ". The answer was ") + s.verdict + (s.asks ? `. ${plain(s.asks).replace(/\n/g, " ")}` : ""); return li; }));
+  $("none").hidden = steps.length > 0; $("undo").hidden = !steps.length;
+  // Ask for a report before showing copy controls unless this browser could not save the rule.
+  $(last || saves ? "fix" : "like").after($("keep"));
+  $("lines").textContent = written(bot); $("copy-link").hidden = !web();
+  if (focus) see(box);
+}
+// What just changed goes to the top of the screen, with the copy to keep under it.
+const see = (part, on = part) => { on.focus({ preventScroll: true }); part.scrollIntoView(); };
+// Every change starts from what's saved now, so two tabs keep each other's bots.
+function keep(gone, old) {
+  if (saves) { const now = saved(); if (now) bots = now; }
+  bots = bots.filter((b) => b.name !== old);
+  if (!bot.name) bot.name = unused(nameFor(bot.rule), bots.map((b) => b.name));
+  bots = bots.filter((b) => b.name !== bot.name);
+  if (!gone) bots.unshift(bot);
+  try { localStorage.setItem(KEY, JSON.stringify(bots)); saves = true; } catch { saves = false; }
+  note();
+}
+// Opened from the internet, not as the file in the ZIP. Only then does a link work.
+const web = () => /^http/.test(location.href);
+const note = () => { say("brought"); $("copied").textContent = $("copied-all").textContent = ""; $("why").textContent = saves ? `This browser can lose your bot. To get it back, you’ll need these lines${web() ? " or a link. The link includes your rule and every report so far. Copy either one" : ". Copy them"} into a note or a message to yourself.` : "This browser couldn’t save your bot. Copy these lines into a note before you close the page."; $("kept").hidden = !saves; $("kept").textContent = "Open this page in the same browser on this device to see your saved bot. Each bot keeps its own rule and reports. Anyone using this browser can see, change or delete any of the bots. Clearing your history, cookies or site data can delete them too. Safari can delete them after seven days of use without a tap on this site. If you go offline, the open page still works. Copy your bot before you close it. You’ll need to be online to open the page again."; };
+// The rule as it was, while the person changes it.
+let was = null;
+// The second number is there only for "between".
+const NUMBER_HELP = $("target-help").textContent;
+const range = () => /between| /.test($("comparison").value);
+const ends = () => {
+  const [low, high] = $("comparison").value.split(" "), counts = (n, out) => `For 40 to 45, type ${n} here. ${n} ${out ? "doesn’t count" : "counts too"}.`;
+  $("to-box").hidden = !range(); $("to").required = range();
+  $("target-name").textContent = range() ? "Lower number" : "Number";
+  $("target-help").textContent = range() ? counts(40, low === "more-than") : NUMBER_HELP;
+  $("to-help").textContent = counts(45, high === "less-than");
+};
+const fill = (rule) => { RULE.forEach((k) => { $(k).value = rule[k] || ""; }); ends(); };
+$("comparison").onchange = ends; $("rule").onreset = () => setTimeout(ends);
+$("rule").onsubmit = (e) => {
+  e.preventDefault();
+  const rule = Object.fromEntries(RULE.map((k) => [k, k === "to" && !range() ? "" : $(k).value]));
+  const first = ask(rule, []), reports = first.ok ? moved(bot.reports, was, first) : [], reply = first.ok ? ask(ruleOf(first), reports) : first;
+  say("rule-wrong", reply.ok ? "" : plain(reply.message));
+  if (!reply.ok) return;
+  bot = { ...bot, ...taken(reply, reports) };
+  // A bot named after Friday that's now about Saturday gets a new name.
+  const old = bot.name && bot.name.replace(/-\d+$/, "") === nameFor(was) && nameFor(was) !== nameFor(bot.rule) ? bot.name : null;
+  if (old) bot = { rule: bot.rule, reports: bot.reports };
+  // A newer copy of a bot that's here brings that one up to date.
+  const older = !old && !bot.name && bot.reports.length && bots.find((b) => covers(bot, b));
+  if (older) bot.name = older.name;
+  unlink(); keep(false, old); show(bot.reports.length > 0); if (!bot.reports.length) see($("made"), $("question")); wait();
+};
+$("tell").onsubmit = (e) => {
+  e.preventDefault();
+  const report = { who: $("who").value, value: $("value").value, draft: $("draft").checked };
+  const reply = ask(bot.rule, [...bot.reports, report], bot.reports.length), last = reply.ok && reply.result.steps.at(-1);
+  if (reply.ok && !last.repeat) { say("tell-wrong"); bot.reports.push(reportOf(last, report)); keep(); $("tell").reset(); show(true); return wait(); }
+  // A line it can't take, or one it already has. Nothing changes.
+  show(); say("tell-wrong", plain(last ? last.message : reply.message));
+  // $98.4M to a bot that counts million dollars is 98.4, and that's one press. A guess never is.
+  if (!last && reply.send) offer(`Send ${reply.send}`, { ...report, value: reply.send }, $("tell-fix"));
+  if (last && last.replaced_by) offer(`Use ${report.value} again in place of ${last.replaced_by}`, { ...report, replaces: last.replaced_by });
+};
+// The numbers in a link that the bot asks about. Each waits here until the bot
+// is made, and then the person types what the question says.
+let waiting = [];
+function wait() {
+  const next = waiting.shift();
+  if (!next) return;
+  const reply = ask(bot.rule, [...bot.reports, next], bot.reports.length);
+  // The rule in the boxes changed, and now the number fits it.
+  if (reply.ok) { const last = reply.result.steps.at(-1); if (!last.repeat) { bot.reports.push(reportOf(last, next)); keep(); show(true); } return wait(); }
+  say("tell-wrong", plain(reply.message)); $("who").value = next.who; see($("tell"), $("value"));
+}
+// The lines this page shows, or the ones someone typed in the program. A chat
+// may number them, put them in backticks or run them all together.
+// The program's own words before those lines. tests/browser_bot.rs fails when
+// the program says something else there, so change both together.
+const HINTS = ["send it again and say so", "its unit. For example", "then give it your reports", "a second bot for that half", "then send this report again", "to send it, type this line", "to send that, type this line", "to send the first, type this line", "to send the second, type this line", "to make that, type this line", "to make the first, type this line", "to make the second, type this line"];
+// How a chat leads into a sample line of its own, before the person's lines.
+const low = (name) => String(name).toLowerCase();
+// Those words without what may stand between them and the line: a colon, a
+// prompt, a bullet, a number, an emoji or a code block's language.
+const led = (said) => said.replace(/\*\*|__/g, "").replace(/[\s>]+/g, " ").replace(/( (bash|sh|text|console|powershell|\d+[.)])|[^\p{L}\p{N}])+$/iu, "").toLowerCase();
+const SAMPLE = /(example|sample|template|format|pattern|looks? like( this)?|like this|something like|readme shows( this)?|such as|for instance|e\.g\.?)$/;
+// The lines of the README's own examples. A chat may copy them beside the
+// person's lines. tests/browser_bot.rs fails when the README's lines change.
+const README = ["new example-bot Maple-Hollow-Office Maple-Hollow-Friday snowfall at-least 5 inches", "tell example-bot Neighbor-Blog 8", "tell example-bot Maple-Hollow-Office 6", "tell example-bot Maple-Hollow-Office 4", "tell example-bot Maple-Hollow-Office 4 --replaces Maple-Hollow-Office-1", "tell example-bot Maple-Hollow-Office 7 --draft", "new office-bot Maple-Hollow-Office July-4 high at-least 90 degrees", "new airport-bot Maple-Hollow-Airport July-4 high at-least 90 degrees", "tell office-bot Maple-Hollow-Office 91", "tell airport-bot Maple-Hollow-Airport 89"];
+// The rule as Bot Core reads it, whatever the capitals of its source and unit.
+const plainRule = (reply) => ruleOf({ result: { rule: reply.result.plain || reply.result.rule } });
+// 1.200 and 1.2 are one number, however it was typed.
+const number = (typed) => typed && String(Number(typed));
+const alike = (rule) => RULE.map((k) => (k === "source" || k === "unit" ? rule[k].toLowerCase() : k === "target" || k === "to" ? number(rule[k]) : rule[k])).join(" ");
+function kept(text) {
+  // Some phones turn -- into one long dash.
+  text = text.replace(/\r/g, "").replace(/(^|\s)[—–]+(?=bot|draft|replaces)/g, "$1--").replace(/`|&&|;/g, " ");
+  let lines = [], end = 0, prose = false, sent = 0;
+  // On a copied screen, a report the program asked about was never recorded.
+  const refused = (said) => { if (lines.length > sent && /^[\s>]*nothing[\s>]+was[\s>]+recorded\./i.test(said)) lines.pop(); };
+  for (const m of text.matchAll(/botcore\S*[ \t]+--bot[ \t]+((?:(?!\S*botcore\S*[ \t]+--bot[ \t])[^\n])*)/g)) {
+    const before = text.slice(end, m.index), words = m[1].trim().split(/\s+/); end = m.index + m[0].length;
+    // Bot Core prints lines of its own that nobody typed: how to settle a
+    // REVIEW, and an example of a rule. Each comes straight after its words.
+    const said = before.replace(/\S*$/, "").replace(/[\s>]+/g, " ").trim();
+    prose ||= !!said; refused(said); sent = lines.length;
+    const lead = said.replace(/ (bash|sh|text|console|powershell)$/i, "").replace(/[.:]$/, "").toLowerCase();
+    // The help spells a line out with NAME, SOURCE and NUMBER in it.
+    if (HINTS.some((h) => lead.endsWith(h.toLowerCase())) || words[1] === "NAME" || words[1] === "ANOTHER-NAME" || words[3] === "NUMBER" || !/^(new|tell)$/.test(words[0])) continue;
+    // A prompt such as "me@laptop ~ %" is a line of its own under those words.
+    const above = before.split("\n"), last = above.pop(), prompt = /(^\s*[➜❯λ]\s|[$%>#❯]\s*\S*$)/.test(last);
+    lines.push({ words, sample: SAMPLE.test(led(said)) || (prompt && SAMPLE.test(led(above.join(" ")))) });
+  }
+  // A chat's sample may be somebody's bot, so it comes along too. It stays out
+  // only when it has the name of another bot here and no report comes after it,
+  // since then every report is for the other one.
+  const its = (l) => lines.filter((o) => low(o.words[1]) === low(l.words[1]));
+  const tells = (l) => l.words[0] === "tell", line = (l) => low(l.words.join(" "));
+  const drop = (which) => { const out = lines.filter(which); lines = lines.filter((l) => !out.includes(l)); return out; };
+  // The README's example, among other words and other lines, is only copied
+  // from there, or printed by the program. By itself, or in a list with no words around it, it's a bot
+  // somebody made to try the page.
+  const readme = (l) => README.includes(l.words.join(" "));
+  prose ||= !!text.slice(end).trim(); refused(text.slice(end));
+  const example = prose && !lines.every(readme) ? [...drop((l) => tells(l) && readme(l)), ...drop((l) => its(l).every(readme))] : [];
+  // A report shown as a sample, or right under a sample line for a bot that
+  // also has a line of its own, may be made up. It never counts.
+  const rule = (l) => { const reply = ask(l.words.slice(2), []); return reply.ok && alike(plainRule(reply)); };
+  const under = (l) => its(l).slice(0, its(l).indexOf(l)).findLast((o) => !tells(o));
+  const shown = drop((l) => tells(l) && (l.sample || (under(l)?.sample && its(l).some((o) => !tells(o) && !o.sample && rule(o) === rule(under(l))))));
+  const sample = (l) => !tells(l) && l.sample && !(its(l)[its(l).indexOf(l) + 1] && tells(its(l)[its(l).indexOf(l) + 1]));
+  const left = drop((l) => sample(l) && its(l).some((o) => !tells(o) && !o.sample));
+  const lost = (list) => list.filter((l) => !lines.some((o) => line(o) === line(l)));
+  const samples = lines.filter((l) => !tells(l) && its(l).every((o) => tells(o) || o.sample)).map((l) => l.words[1]);
+  return { lines: lines.map((l) => l.words), left: [...new Set(lost(left).map((l) => l.words[1]))], samples: [...new Set(samples)], shown: lost(shown).map((l) => l.words), example: example.length > 0 };
+}
+// One list of lines for each bot name, in the order they came. Capitals don't
+// make another name, as in the program.
+function apart(lines) {
+  const names = [...new Set(lines.map((w) => low(w[1])))];
+  return names.length ? names.map((n) => lines.filter((w) => low(w[1]) === n)) : [[]];
+}
+// A bot also answers to the name its lines had before this page changed it.
+const goesBy = (b, name) => [b.name, ...(b.also || [])].some((n) => low(n) === low(name));
+// The bot those lines make, or what's wrong with them. Lines someone kept are
+// read as they were. A link is new, so a number the bot asks about is left out
+// of its reports and comes back in "asked". Reports by themselves are new too,
+// for a bot that's here already. That bot comes back with them added.
+function read(lines, link, here = []) {
+  const alone = lines.length > 0 && lines.every((w) => w[0] === "tell"), name = alone && lines[0][1];
+  const called = alone ? here.filter((b) => goesBy(b, name)) : [], had = called[0];
+  if (called.length > 1) return { wrong: `${called.length} bots here match the name ${name}. Nothing was changed. ${called.map((b) => `${b.name} is about ${b.rule.event}.`).join(" ")} Open the right bot and enter the number there.` };
+  if (alone && !had) return { wrong: `There’s no bot called ${name} here. Nothing was changed. Paste its ./botcore --bot new line above the reports and try again.` };
+  if (!lines.length || (!had && lines[0][0] !== "new")) return { wrong: "The page couldn’t find a rule at the start. Nothing was saved. Paste all the lines, starting with ./botcore --bot new." };
+  // A line with a mistake, typed again before any report, was only a try.
+  const line = (w) => `Line ${lines.indexOf(w) + 1}. `;
+  let start = 0;
+  while (lines[start + 1] && lines[start + 1][0] === "new" && !ask(lines[start].slice(2), []).ok) start++;
+  const [made, ...more] = had ? [["new", had.name], ...lines] : lines.slice(start), rest = [], reports = had ? [...had.reports] : [];
+  const first = ask(had ? had.rule : made.slice(2), []);
+  if (!first.ok) return { wrong: plain(first.message) };
+  // The rule again is still one bot. Another rule under the same name isn't,
+  // and nothing says which of the two a report is for.
+  for (const w of more) {
+    if (w[0] === "tell") { rest.push(w); continue; }
+    const other = ask(w.slice(2), []);
+    if (!other.ok) return { wrong: line(w) + plain(other.message) };
+    // A bot that says 45 tenths shows 4.5, so its own line may come back that way.
+    if (alike(ruleOf(other)) !== alike(ruleOf(first)) && !(first.result.plain && !other.result.plain && alike(plainRule(other)) === alike(plainRule(first)))) return { wrong: `Two rules use the name ${made[1]}. One is “${made.slice(2).join(" ")}”. The other is “${w.slice(2).join(" ")}”. Nothing was changed. Rename one bot on every line for that bot, or paste one bot at a time.` };
+  }
+  const before = [...reports], fresh = link || had ? before.length : undefined, asked = [];
+  if (before.length + rest.length > MOST) return { wrong: `This would put one bot over the limit of ${MOST} reports. Nothing was changed. Try again with fewer reports for that bot.` };
+  const given = [];
+  for (const w of rest) {
+    const words = w.slice(2), draft = words.includes("--draft"), at = words.indexOf("--replaces");
+    const report = { ...(at < 0 ? {} : { replaces: words.splice(at, 2)[1] }), draft };
+    const [who, value, ...unit] = words.filter((x) => x !== "--draft");
+    given.push({ ...report, who, value, unit: unit.join("-") });
+  }
+  // All of them at once. Only a mistake needs the one-by-one look for its line.
+  const all = ask(ruleOf(first), [...before, ...given], fresh);
+  if (all.ok) {
+    const steps = all.result.steps.slice(before.length);
+    // A number that went back to an earlier one doesn't count until it says so.
+    const back = had ? steps.findIndex((s, i) => s.replaced_by && !given.slice(i + 1).some((g) => low(g.who) === low(given[i].who))) : -1;
+    if (back >= 0) return { wrong: `${line(rest[back])}“${rest[back].join(" ")}” repeats ${steps[back].id}, which ${steps[back].replaced_by} replaced. Nothing you pasted was recorded. If it’s a duplicate, remove that line and paste the rest again. If the number went back to ${given[back].value}, ${given[back].replaces ? `change --replaces ${given[back].replaces} to --replaces ${steps[back].replaced_by} in this line` : `add --replaces ${steps[back].replaced_by} to the end of this line`} and paste all the lines again.` };
+    steps.forEach((step, i) => { if (!step.repeat) reports.push(reportOf(step, given[i])); });
+  } else for (let i = 0, so = before; i < given.length; i++) {
+    const reply = ask(ruleOf(first), [...so, given[i]], fresh);
+    if (reply.asks && link) { asked.push(given[i]); continue; }
+    if (!reply.ok) return { wrong: line(rest[i]) + plain(reply.message) };
+    const step = reply.result.steps.at(-1);
+    so = [...so, given[i]];
+    if (!step.repeat) reports.push(reportOf(step, given[i]));
+  }
+  return { name: made[1], rule: ruleOf(first), reports, asked, had };
+}
+// Everything someone pasted, one bot for each name in it, next to the bots here.
+function pasted(text, here) {
+  const { lines, shown, ...rest } = kept(text), sets = apart(lines);
+  // A pack needs the program on the person's own computer.
+  if (!lines.length && !shown.length && /botcore\S*[ \t]+--pack\b/.test(text)) return { ...rest, shown, sets, all: [{ wrong: "The free browser page can’t open packs.\nDownload Bot Core for free and open the pack on your own computer." }] };
+  const all = lines.length || !shown.length ? sets.map((set) => read(set, false, here)) : [{ wrong: "These reports looked like samples. None were added. If they’re your reports, paste just the lines without the text around them." }];
+  // One bot under two names here would come back as two, each with some of its
+  // reports. A whole copy only counts as that bot when its lines fit.
+  all.forEach((it, i) => {
+    const twin = it.had ? all.findIndex((o, n) => n !== i && !o.wrong && (o.had ? o.had === it.had : goesBy(it.had, o.name) && (covers(o, it.had) || covers(it.had, o)))) : -1;
+    if (twin >= 0) all[i] = { wrong: `Your lines use ${sets[i][0][1]} and ${sets[twin][0][1]} for the same bot. Nothing was changed. Use ${it.had.name} on every line for that bot and paste again.` };
+  });
+  return { ...rest, shown, sets, all };
+}
+// Whether bot a has the same rule as b and every report b has.
+const lined = (b) => {
+  const { rule, reports } = plainly(b);
+  return written({ rule: { ...rule, target: number(rule.target), to: number(rule.to) }, reports: reports.map((r) => ({ ...r, value: number(r.value) })) }, "").split("\n");
+};
+const covers = (a, b) => { const has = lined(a); return lined(b).every((l) => has.includes(l)); };
+const ruled = (b) => lined(b)[0];
+// Which bot that was here each pasted one is. Newer lines for it take its place,
+// and older ones just open it. Two bots in one paste stay two, even with the
+// same rule. The one with the same name comes first.
+function already(all, here) {
+  // Reports by themselves already know their bot, so nothing is guessed there.
+  const mine = new Map(all.filter((it) => it.had).map((it) => [it, it.had])), named = (it, b) => low(it.name) === low(b.name);
+  for (const fits of [named, () => true]) for (const it of all) {
+    const old = !mine.has(it) && here.find((b) => ![...mine.values()].includes(b) && fits(it, b) && (covers(b, it) || covers(it, b)));
+    if (old) mine.set(it, old);
+  }
+  return mine;
+}
+$("back").onsubmit = (e) => {
+  e.preventDefault();
+  const { sets, all, left, samples, shown, example } = pasted($("kept-lines").value, bots), bad = all.findIndex((it) => it.wrong);
+  // All of them or none, so nobody has to work out which ones came back.
+  say("back-wrong", bad < 0 ? "" : (all.length > 1 ? `Bot ${bad + 1}, ${sets[bad][0][1]}. ` : "") + all[bad].wrong);
+  if (bad >= 0) return say("brought");
+  // The first one with a report opens, and one that looks like a sample only
+  // when they all do. The one to open is brought back last.
+  const own = all.filter((it) => !samples.includes(it.name)), open = own.find((it) => it.reports.length) || own.at(-1) || all.find((it) => it.reports.length) || all.at(-1), theirs = all.map((it) => it.name), notes = [];
+  const mine = already([open, ...all.filter((o) => o !== open)], bots);
+  for (const it of [...all.filter((o) => o !== open).reverse(), open]) {
+    const here = bots.map((b) => b.name), old = mine.get(it), twin = bots.find((b) => low(b.name) === low(it.name)), free = NAME.test(it.name) && !twin;
+    // Only a bot whose own name is taken gets another one, and never one that
+    // another bot in these lines has.
+    const name = old ? old.name : free ? it.name : unused(NAME.test(it.name) && !/^my-bot(-\d+)?$/i.test(it.name) ? it.name : nameFor(it.rule), [...here, ...theirs]);
+    const more = old && !covers(old, it) ? it.reports.length - old.reports.length : 0;
+    const also = [...new Set([...((old && old.also) || []), ...(low(name) === low(it.name) ? [] : [it.name])])];
+    bot = { ...(old && covers(old, it) ? old : { name, rule: it.rule, reports: it.reports }), ...(also.length ? { also } : {}) };
+    if (it.had && more <= 0) notes.unshift(`${name} already has these lines. Nothing new was recorded.`);
+    if (more > 0) notes.unshift(`Added ${more === 1 ? "1 report" : `${more} reports`} for ${name}${it.had ? `, about ${it.rule.event}` : ""}.`);
+    if (name !== it.name) notes.unshift(old ? `Your lines call this bot ${it.name}. It’s already here as ${name}.` : `This page renamed ${it.name} to ${name} because ${!twin ? "it can’t use that name" : ruled(twin) === ruled(it) ? `${twin.name} has the same rule but different reports` : `another bot already uses the name ${twin.name}`}. Its rule is ${ask(it.rule, []).result.question}.`);
+    keep();
+  }
+  if (all.length > 1) for (const name of samples) notes.push(`${name} looked like a sample. If it isn’t yours, open it and press Delete this bot.`);
+  for (const name of left) notes.push(`A sample called ${name} was left out because a bot already uses that name. If you want both, rename the sample and paste its line by itself.`);
+  for (const [, name, who, ...value] of shown) notes.push(`The report from ${who} with the number ${value.join(" ")} looked like a sample. It wasn’t added to ${name}. If the source reported that number, enter it yourself.`);
+  if (example) notes.push("The page left out the example from Bot Core’s README. To try it, paste its lines by themselves.");
+  say("brought", notes.join("\n"));
+  $("back").reset(); show(bot.reports.length > 0);
+  // What was left out or renamed is above the answer, so it's what they see.
+  if (notes.length) $("brought").scrollIntoView();
+};
+// A link with a bot in it, so a chat that can't run programs can still hand
+// one over. #new/Maple-Hollow-Office/Friday/snowfall/at-least/5/inches is the rule.
+// Each report follows as &tell/Maple-Hollow-Office/6, with /draft or
+// /replaces/Town-Office-1 after the number. A browser never sends this part.
+function linkTo(b) {
+  const parts = written(b).split("\n").map((l) => l.split(" ").slice(2).filter((_, i) => i !== 1));
+  return location.href.split("#")[0] + "#" + parts.map((words) => words.map((w, i) => encodeURIComponent(i > 2 ? w.replace(/^--/, "") : w)).join("/")).join("&");
+}
+function fromLink() {
+  if (!/^#new\//.test(location.hash)) return null;
+  try {
+    // A space inside a number stays, so 12 345 isn't taken for 12-345.
+    const parts = location.hash.slice(1).split("&").map((p) => p.split("/").map((w) => decodeURIComponent(w).trim().split(/\s+/).reduce((a, b) => a + (/\d$/.test(a) && /^\d/.test(b) ? " " : "-") + b)).filter(Boolean));
+    // A chat may join a report's unit to its number, as 84-F or 13cm. 98.4M is a letter for how many, not a unit.
+    for (const p of parts) { const both = p[0] === "tell" && p[2] && /^(-?[\d.]+)-?°?([a-z][a-z-]*)$/i.exec(p[2]); if (both && !/^[kmbt]$/i.test(both[2])) p.splice(2, 1, both[1], both[2]); }
+    const it = read(parts.map(([what, ...words]) => [what, "my-bot", ...words.map((w, i) => what === "tell" && i > 1 && /^(draft|replaces)$/.test(w) ? "--" + w : w)]), true);
+    // The README's own sources are made up, so a report from one was only copied.
+    const made = README.filter((l) => l.startsWith("new ")).map((l) => low(l.split(" ")[2])), real = (r) => !made.includes(low(r.who));
+    if (!it.wrong && !made.includes(low(it.rule.source)) && ![...it.reports, ...it.asked].every(real)) { it.reports = it.reports.filter(real); it.asked = it.asked.filter(real); it.example = true; }
+    return it.wrong ? { wrong: (parts.length > MOST + 1 ? "" : "This link has an error. ") + it.wrong.replace(/^Line \d+\. /, "") } : it;
+  } catch { return { wrong: "This link doesn’t work. Nothing was saved. Ask for a new link or fill in the boxes yourself." }; }
+}
+const same = (it) => bots.find((b) => covers(b, it));
+const instead = (r) => (r.replaces ? `, replacing ${r.replaces}` : "");
+function unlink() { say("filled"); try { history.replaceState(null, "", location.href.split("#")[0]); } catch {} }
+// A link fills in the boxes for a new bot and waits. It never changes one that's here.
+function follow() {
+  const it = fromLink(), here = it && !it.wrong && same(it);
+  waiting = (it && it.asked) || [];
+  if (!it) return say("filled");
+  if (here) { bot = here; unlink(); note(); say("brought", waiting.length ? "This bot is already here." : "This bot is already here and has every report in the link."); show(true); return wait(); }
+  bot = blank(); $("rule").reset(); show();
+  if (it.wrong) return say("filled", it.wrong);
+  fill(was = it.rule);
+  bot.reports = it.reports;
+  const older = it.reports.length && bots.some((b) => covers(it, b));
+  say("filled", `The link filled in these boxes. Check them, then press Make my bot.${older ? " You have an older copy here. If you leave the boxes as they are, this bot will replace it." : ""}${it.reports.length ? " Pressing Make my bot also adds these reports. " + it.reports.map((r) => `${r.who}, ${r.value}${r.unit ? " " + r.unit.replace(/-/g, " ") : ""}${r.draft ? ", early" : ""}${instead(r)}.`).join(" ") : ""}${waiting.map((r) => ` The link includes ${[r.value, r.unit].join(" ").trim().replace(/-(?=[A-Za-z])/g, " ")} from ${r.who}${instead(r)}. Your bot will ask you to check that number.`).join("")}${it.example ? " The page left out a report from the fictional example in the README." : ""}`);
+}
+addEventListener("hashchange", follow);
+$("example").onclick = () => { fill({ source: "Maple Hollow Office", event: "Maple Hollow Friday", measure: "snowfall", comparison: "at-least", target: "5", unit: "inches" }); $("source").focus(); };
+$("another").onclick = () => { bot = blank(); waiting = []; $("rule").reset(); show(); $("source").focus(); };
+// The same question about another day. Only the day is left to fill in.
+$("like").onclick = () => { const rule = plainly(bot).rule; bot = blank(); waiting = []; show(); fill({ ...rule, event: "" }); say("filled", `The other boxes match your bot about ${rule.event}. Fill in “What is it about?” and press Make my bot.`); see($("rule"), $("event")); };
+// A bot that says 45 for 4.5, in plain numbers from here on.
+$("to-plain").onclick = () => { bot = plainly(bot); keep(); show(); see($("made"), $("question")); };
+$("change").onclick = () => { bot = plainly(bot); was = bot.rule; bot = { ...bot, rule: null }; show(); fill(was); $("source").focus(); };
+$("undo").onclick = () => { bot.reports.pop(); keep(); show(true); };
+$("over").onclick = () => {
+  if (sure !== "over") { askAgain("over", "Yes, delete it"); return; }
+  keep(true); bot = blank(); waiting = []; $("rule").reset(); show();
+  say("brought", "That bot is deleted."); $("source").focus();
+};
+// Only the bots in the list on this page. One made in another tab since stays.
+$("over-all").onclick = () => {
+  if (sure !== "over-all") { askAgain("over-all", `Yes, delete all ${bots.length}`); return; }
+  const gone = bots.map((b) => b.name), open = bot.name;
+  bots = ((saves && saved()) || bots).filter((b) => !gone.includes(b.name));
+  try { localStorage.setItem(KEY, JSON.stringify(bots)); } catch {}
+  // Boxes the person was filling in for a new bot stay as they are.
+  bot = blank(); was = null; if (open) $("rule").reset(); note(); show();
+  say("brought", `Deleted ${gone.length} bots.`); $("source").focus();
+};
+const copy = (from, note) => async () => {
+  try { await navigator.clipboard.writeText($(from).textContent); $(note).textContent = "Copied."; }
+  catch { getSelection().selectAllChildren($(from)); $(note).textContent = "The browser couldn’t copy the lines. They’re selected so you can copy them now."; }
+};
+$("copy").onclick = copy("lines", "copied");
+$("copy-ask").onclick = copy("ask-chat", "copied-ask");
+$("copy-many").onclick = copy("ask-many", "copied-many");
+if (web()) $("ask-chat").textContent = $("ask-chat").textContent.replace(/https:[^#]*(?=#new)/, () => location.href.split("#")[0]);
+$("copy-all").onclick = async () => {
+  const lines = bots.map((b) => written(b)).join("\n");
+  try { await navigator.clipboard.writeText(lines); $("copied-all").textContent = `Copied all ${bots.length} bots.`; }
+  catch { $("copied-all").textContent = lines; getSelection().selectAllChildren($("copied-all")); }
+};
+$("copy-link").onclick = async () => {
+  const link = linkTo(bot);
+  try { await navigator.clipboard.writeText(link); $("copied").textContent = "Link copied. Anyone with the link can read the rule and every report in it."; }
+  catch { $("copied").textContent = link; getSelection().selectAllChildren($("copied")); }
+};
+$("lost-copy").onclick = copy("lost-lines", "lost-copied");
+$("lost-over").onclick = () => { try { localStorage.removeItem(LOST); } catch {} $("lost").hidden = true; };
+
+// The bots saved in this browser. One this page can't open, such as one from
+// an older page, is set aside and shown until the person deletes it.
+function saved() {
+  let raw = null, lost = null, all = [];
+  try { raw = localStorage.getItem(KEY); lost = localStorage.getItem(LOST); } catch { return null; }
+  const aside = [];
+  if (raw) {
+    try { all = JSON.parse(raw); } catch {}
+    // An older page kept one bot by itself, with no name.
+    if (all && all.rule && all.reports) all = [{ name: "my-bot", ...all }];
+    if (!Array.isArray(all) || (!all.length && raw !== "[]")) { all = []; aside.push(raw); }
+    all = all.filter((b) => {
+      let words = JSON.stringify(b);
+      try {
+        words = written(b);
+        const reply = ask(b.rule, b.reports);
+        if (NAME.test(b.name) && reply.ok) { Object.assign(b, taken(reply, b.reports)); return true; }
+        if (!reply.ok) words += `\nThis page couldn’t open the bot. ${plain(reply.message).replace(/\s+/g, " ")}`;
+      } catch {}
+      aside.push(words);
+    });
+  }
+  if (aside.length) {
+    lost = [...(lost ? [lost] : []), ...aside].join("\n\n");
+    try { localStorage.setItem(LOST, lost); localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
+  }
+  $("lost-lines").textContent = lost || ""; $("lost").hidden = !lost;
+  return all;
+}
+// Another tab may have changed the open bot, or deleted it.
+function load() {
+  bots = saved() || bots;
+  if (bot.name) bot = bots.find((b) => b.name === bot.name) || blank();
+}
+(async () => {
+  try {
+    const bytes = Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0));
+    core = (await WebAssembly.instantiate(bytes, {})).instance.exports;
+    load(); bot = bots[0] || bot; if (bot.rule) keep(); show(); follow();
+    // Another tab changed the bot. Show that one, so neither overwrites it.
+    addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { load(); show(); } });
+    // The back button can bring this page back as it was, before another tab's changes.
+    addEventListener("pageshow", (e) => { if (e.persisted) { load(); show(); } });
+  } catch { say("broken", "This browser can’t run Bot Core. Try another browser."); $("rule").hidden = true; }
+})();
+</script>
+</body>
+</html>

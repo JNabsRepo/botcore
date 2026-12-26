@@ -1,0 +1,11 @@
+[package]
+name = "bc-replay-safe"
+version = "0.1.0-rc.5"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+
+[dependencies]
+bc-replay = { path = ".." }
+
+[workspace]

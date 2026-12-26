@@ -1,0 +1,43 @@
+{
+  "schema": "bc.example/1",
+  "release": "deadline-1",
+  "downloads": [
+    {"name":"rule-reader","source":"rule-reader-1.0.0.bcpkg","expect":"8a86c6af466424943d8988cec41a18191577de55ff414235923fa26b9557444e"},
+    {"name":"rule-change-watcher","source":"rule-change-watcher-1.0.0.bcpkg","expect":"4ac9009916a529ff8ee7fb7610ecd5d58caaaf62c9802e8499caa1f9730387fc"},
+    {"name":"same-bet-check","source":"same-bet-check-1.0.0.bcpkg","expect":"044299395d010baa84d5ed99894b7c429fa891047bbc1cced46c22cceaf318a5"},
+    {"name":"market-replay","source":"market-replay-1.0.0.bcpkg","expect":"ae6c972a6dc601194f37beb938d0f57a728a2c778fb91a3cad0e7ea7bee7ee83"}
+  ],
+  "draft": {
+    "template": "team/1",
+    "project": "Deadlines",
+    "free_only": true,
+    "team": {
+      "schema": "bc.team/1",
+      "purpose": "Compare changes to the closing deadlines of two fictional contracts using only evidence received by the selected cutoff",
+      "mode": "replay",
+      "cutoff": "2026-10-01T14:00:00.000000Z",
+      "inputs": [
+        {"name":"terms_before","type":"sloppy-stakes.type/clause-set-1"},
+        {"name":"terms_now","type":"sloppy-stakes.type/clause-set-1"},
+        {"name":"correction","type":"sloppy-stakes.type/clause-set-1"},
+        {"name":"timeline","type":"sloppy-stakes.type/timeline-1"}
+      ],
+      "nodes": [
+        {"id":"read","use":{"package":"sloppy-stakes/rule-reader","capability":"rule-reader","range":"1.0.0"},"in":{"v1":"input:terms_before","v2":"input:terms_now","v3":"input:correction"}},
+        {"id":"change","use":{"package":"sloppy-stakes/rule-change-watcher","capability":"rule-change-watcher","range":"1.0.0"},"in":{"deadlines":"read.reviewed_deadlines_utc","evidence":"read.reviewed_evidence"}},
+        {"id":"equivalence","use":{"package":"sloppy-stakes/same-bet-check","capability":"same-bet-check","range":"1.0.0"},"in":{"evidence":"read.reviewed_evidence","interval":"change.changed_interval"}},
+        {"id":"historical","use":{"package":"sloppy-stakes/market-replay","capability":"market-replay","range":"1.0.0"},"in":{"decision":"equivalence.decision","limits":"equivalence.limits","timeline":"input:timeline"}},
+        {"id":"preview","use":{"package":"bc-host/project-preview","capability":"project-preview","range":"1.0.0"},"in":{"summary":"change.summary"}}
+      ],
+      "outputs": [
+        {"name":"decision","from":"equivalence.decision"},
+        {"name":"report","from":"historical.report"},
+        {"name":"replay","from":"historical.summary"},
+        {"name":"alert","from":"change.summary","required":false},
+        {"name":"preview","from":"preview.intent","required":false}
+      ],
+      "effects":["project_preview"],
+      "forbidden":["external_write","payment","telemetry","notify_external"]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "bc.rules/1",
+  "rules": [
+    {
+      "id": "late",
+      "when": [{"left":"$.inputs.reading.at","op":"gt","right":"$.effective_at"}],
+      "status": "incomplete",
+      "outputs": {},
+      "reasons": [{"code":"after-cutoff","message":"The reading was taken after the cutoff."}],
+      "unknowns": [{"fact":"reading","why":"taken after the cutoff","resolve":"a reading taken at or before the cutoff"}]
+    },
+    {
+      "id": "above",
+      "when": [{"left":"$.inputs.reading.value","op":"gt","right":"$.config.limit"}],
+      "status": "ok",
+      "outputs": {"verdict":"above"},
+      "reasons": [{"code":"above-limit","message":"The reading is above the limit."}]
+    }
+  ],
+  "otherwise": {
+    "status": "ok",
+    "outputs": {"verdict":"at-or-below"},
+    "reasons": [{"code":"within-limit","message":"The reading is at or below the limit."}]
+  }
+}

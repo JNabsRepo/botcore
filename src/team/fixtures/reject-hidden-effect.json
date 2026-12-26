@@ -1,0 +1,416 @@
+{
+  "about": "A review_queue sink node in a team that allows only project_preview",
+  "capabilities": [
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/station-reader-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "report",
+            "type": "bc.type/station-report-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "station-reader",
+        "outputs": [
+          {
+            "port": "reading",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "reading-ok",
+          "reading-missing"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/station-reader",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/threshold-judge-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "temperature",
+            "type": "bc.type/temperature-1",
+            "unit": "degC"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "threshold-judge",
+        "outputs": [
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "at-or-above",
+          "below"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/threshold-judge",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [],
+          "schema": "bc.config/verdict-writer-1"
+        },
+        "effects": [],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "verdict-writer",
+        "outputs": [
+          {
+            "port": "summary",
+            "type": "bc.type/summary-1"
+          },
+          {
+            "port": "verdict",
+            "type": "bc.type/verdict-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "written"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-demo/verdict-writer",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [
+            {
+              "name": "key",
+              "required": false,
+              "type": "id"
+            }
+          ],
+          "schema": "bc.config/project-preview-1"
+        },
+        "effects": [
+          "project_preview"
+        ],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "classification": "private",
+            "nullable": true,
+            "port": "summary",
+            "type": "bc.type/summary-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "project-preview",
+        "outputs": [
+          {
+            "cardinality": "optional",
+            "classification": "private",
+            "nullable": true,
+            "port": "intent",
+            "type": "bc.type/effect-ref-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "intent-recorded"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-host/project-preview",
+      "version": "1.0.0"
+    },
+    {
+      "descriptor": {
+        "config": {
+          "fields": [
+            {
+              "name": "key",
+              "required": false,
+              "type": "id"
+            }
+          ],
+          "schema": "bc.config/review-queue-1"
+        },
+        "effects": [
+          "review_queue"
+        ],
+        "execution": {
+          "kind": "builtin"
+        },
+        "inputs": [
+          {
+            "classification": "private",
+            "nullable": true,
+            "port": "summary",
+            "type": "bc.type/summary-1"
+          }
+        ],
+        "limits": {
+          "input_bytes": 32768,
+          "memory_mib": 64,
+          "output_bytes": 8192,
+          "state_bytes": 0,
+          "wall_ms": 2000
+        },
+        "name": "review-queue",
+        "outputs": [
+          {
+            "cardinality": "optional",
+            "classification": "private",
+            "nullable": true,
+            "port": "intent",
+            "type": "bc.type/effect-ref-1"
+          }
+        ],
+        "permissions": [
+          {
+            "action": "read",
+            "resource": "node-inputs"
+          },
+          {
+            "action": "propose",
+            "resource": "node-outputs"
+          }
+        ],
+        "reasons": [
+          "intent-recorded"
+        ],
+        "schema": "bc.capability/2",
+        "state": {
+          "bytes": 0,
+          "migrates_from": []
+        },
+        "version": "1.0.0"
+      },
+      "free": true,
+      "package": "bc-host/review-queue",
+      "version": "1.0.0"
+    }
+  ],
+  "contract": "team-node-v1",
+  "draft": {
+    "project": "Three bots",
+    "team": {
+      "effects": [
+        "project_preview"
+      ],
+      "forbidden": [
+        "external_write",
+        "payment",
+        "telemetry"
+      ],
+      "inputs": [
+        {
+          "name": "report",
+          "type": "bc.type/station-report-1"
+        }
+      ],
+      "mode": "once",
+      "nodes": [
+        {
+          "id": "reader",
+          "in": {
+            "report": "input:report"
+          },
+          "use": {
+            "capability": "station-reader",
+            "package": "bc-demo/station-reader",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "config": {
+            "threshold_tenths": 300
+          },
+          "id": "judge",
+          "in": {
+            "temperature": "reader.reading"
+          },
+          "use": {
+            "capability": "threshold-judge",
+            "package": "bc-demo/threshold-judge",
+            "range": "1.0.0"
+          }
+        },
+        {
+          "id": "writer",
+          "in": {
+            "verdict": "judge.verdict"
+          },
+          "use": {
+            "capability": "verdict-writer",
+            "package": "bc-demo/verdict-writer",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        },
+        {
+          "id": "preview",
+          "in": {
+            "summary": "writer.summary"
+          },
+          "use": {
+            "capability": "review-queue",
+            "package": "bc-host/review-queue",
+            "range": {
+              "max": "2.0.0",
+              "min": "1.0.0"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "from": "writer.summary",
+          "name": "summary"
+        },
+        {
+          "from": "preview.intent",
+          "name": "preview",
+          "required": false
+        }
+      ],
+      "purpose": "Three bots: read a station, judge a threshold, preview the verdict",
+      "schema": "bc.team/1"
+    },
+    "template": "team/1"
+  },
+  "expect": {
+    "error": {
+      "code": "HIDDEN_EFFECT",
+      "detail": {
+        "effect": "review_queue",
+        "node": "preview"
+      },
+      "message": "preview can request review_queue but the team does not allow it.",
+      "path": "/team/nodes/preview/use",
+      "remedy": "Allow the effect explicitly in team.effects, or remove the node that requests it."
+    }
+  },
+  "name": "reject-hidden-effect",
+  "schema": "bc.team-fixture/1"
+}

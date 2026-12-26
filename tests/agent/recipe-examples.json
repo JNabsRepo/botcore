@@ -1,0 +1,72 @@
+{
+ "job": "Explain changed deadlines using only permitted local files",
+ "mode": "build_with_me",
+ "free_only": true,
+ "mode_of_operation": "replay",
+ "effects": [
+  "project_preview"
+ ],
+ "forbidden": [
+  "external_write",
+  "payment",
+  "telemetry"
+ ],
+ "node_types_are_semantic": true,
+ "nodes": [
+  {
+   "id": "read",
+   "capability": "rule_reader",
+   "inputs": [
+    "fictional_clauses_v1",
+    "fictional_clauses_v2"
+   ],
+   "outputs": [
+    "reviewed_deadlines_utc",
+    "reviewed_evidence"
+   ]
+  },
+  {
+   "id": "change",
+   "capability": "rule_change_watcher",
+   "inputs": [
+    "read.reviewed_deadlines_utc"
+   ],
+   "outputs": [
+    "changed_interval"
+   ]
+  },
+  {
+   "id": "equivalence",
+   "capability": "same_bet_check",
+   "inputs": [
+    "read.reviewed_evidence",
+    "change.changed_interval"
+   ],
+   "outputs": [
+    "decision",
+    "limits"
+   ]
+  },
+  {
+   "id": "historical",
+   "capability": "market_replay",
+   "inputs": [
+    "equivalence.decision",
+    "equivalence.limits",
+    "fictional_timeline"
+   ],
+   "outputs": [
+    "report"
+   ]
+  }
+ ],
+ "compile_requirements": [
+  "resolve exact ids and compatible typed ports",
+  "pin digest and version of every component and input",
+  "verify mappings and local scope",
+  "no silent grants"
+ ],
+ "on_missing_required": "incomplete",
+ "on_unsupported_clause": "review",
+ "on_unlicensed": "refuse_affected_use"
+}
