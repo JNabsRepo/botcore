@@ -1,6 +1,6 @@
 {
   "name": "offline-alert-starter-v1",
-  "version": 1,
+  "version": "1.0.1",
   "basis": "synthetic",
   "credit": "Sloppy Stakes · MIT code and documentation · CC BY 4.0 synthetic data and manifest",
   "source": "https://sloppystakes.co/edge/tested/jobs/host-an-alert-bot#offline-examples",
