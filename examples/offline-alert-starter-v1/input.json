@@ -1,0 +1,51 @@
+{
+  "threshold_cents": 60,
+  "max_age_s": 5,
+  "ticks": [
+    {
+      "read_s": 10,
+      "quoted_s": 10,
+      "price_cents": 57
+    },
+    {
+      "read_s": 11,
+      "quoted_s": 11,
+      "price_cents": 61
+    },
+    {
+      "read_s": 12,
+      "quoted_s": 12,
+      "price_cents": 61
+    },
+    {
+      "read_s": 13,
+      "disconnect": true
+    },
+    {
+      "read_s": 14,
+      "quoted_s": 3,
+      "price_cents": 51
+    },
+    {
+      "read_s": 15,
+      "quoted_s": 15,
+      "price_cents": 59
+    },
+    {
+      "read_s": 16,
+      "quoted_s": 16,
+      "price_cents": 60,
+      "lose_reply": true
+    },
+    {
+      "read_s": 17,
+      "quoted_s": 17,
+      "price_cents": 63
+    },
+    {
+      "read_s": 18,
+      "quoted_s": 18,
+      "price_cents": 66
+    }
+  ]
+}

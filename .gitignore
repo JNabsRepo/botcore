@@ -4,3 +4,4 @@ target/
 *.redb
 .env*
 /vendor/
+__pycache__/

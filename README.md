@@ -506,6 +506,9 @@ Open a made-up rule and change it to fit your question.
 
 - One number on a public page? [Use read-page](docs/READ-PAGE.md) locally.
 - For weather stations, market prices, earthquakes or news, see the library’s [free Python bots](https://sloppystakes.co/edge/bots).
+- [What has to survive the restart?](https://sloppystakes.co/edge/tested/jobs/host-an-alert-bot#source-check) An alert reaches the receiver, the response is lost and the process restarts. [Partial: the third alert arrived twice](https://sloppystakes.co/edge/tested/runs/run-2026-12-12-local-persistent-1).
+- [Run it on your own machine](https://sloppystakes.co/edge/tested/jobs/host-an-alert-bot#fixture). Python 3.9 or newer, standard library only. Everything runs on your machine; nothing is sent anywhere and no key is needed.
+- [Replay a missed reply](https://github.com/JNabsRepo/botcore/tree/main/examples/offline-alert-starter-v1). A fictional price reaches 60¢. A reply disappears. See the same ID arrive again, with just one effect.
 - For other ideas, see [What to build next](LIMITS.md#what-to-build-next). Assistants can read [the library as a list](https://sloppystakes.co/for-agents/start.md).
 
 ## What's free and what isn't
