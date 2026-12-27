@@ -6,7 +6,7 @@
   "source": "https://sloppystakes.co/edge/tested/jobs/host-an-alert-bot#offline-examples",
   "command": "python3 starter.py",
   "sha256": {
-    "starter.py": "cac1339f56fcf6faffa075f22d080aa5c21771c806a31e24919da543615f68e2",
+    "starter.py": "8bbec282385a66b963c6648a199b525eadae7f85b26adba03c86c2de08f24382",
     "verify.py": "c1efcbbe902cd1a2f3c5b0aa3e390939c69050be6f1d340595189ee7ade13098",
     "input.json": "51af6a80eb85c88c0b500b63d804769a3dc4f6e75df12e80b0220496157e480e",
     "expected.json": "a248835e06c837910f700fa7aa872760d03eb20d28cad69d0b7631ddc70c512c",

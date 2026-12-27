@@ -89,6 +89,43 @@ fn the_same_bot_from_files_works_as_printed() {
     follow(&fs::read_to_string(repo().join("docs/FILES.md")).unwrap());
 }
 
+/// The front page says the same ID comes back and the saved records still have
+/// one entry for it. The example leaves them where it says, on every run.
+#[test]
+fn the_restart_example_leaves_one_record_for_the_repeated_id() {
+    let session = Session::new();
+    fs::create_dir(&session.root).unwrap();
+    for file in fs::read_dir(repo().join("examples/offline-alert-starter-v1")).unwrap() {
+        let file = file.unwrap();
+        if file.file_type().unwrap().is_file() {
+            fs::copy(file.path(), session.root.join(file.file_name())).unwrap();
+        }
+    }
+    let python = |args: &[&str]| {
+        let out = Command::new("python3")
+            .args(args)
+            .current_dir(&session.root)
+            .output()
+            .expect("this test needs python3");
+        let said = String::from_utf8(out.stdout).unwrap();
+        let told = String::from_utf8(out.stderr).unwrap();
+        assert!(out.status.success(), "{said}\n{told}");
+        (said, told)
+    };
+    python(&["verify.py"]);
+    for _ in 0..2 {
+        let (shown, told) = python(&["starter.py", "--show"]);
+        let steps: Vec<(Option<String>, String)> = serde_json::from_str(&shown).unwrap();
+        let sent = |n: usize| (steps[n - 1].0.as_deref(), steps[n - 1].1.as_str());
+        assert_eq!(sent(7), (Some("event-2"), "applied"));
+        assert_eq!(sent(8), (Some("event-2"), "repeat_ignored"));
+        let at = told.trim().strip_prefix("wrote ").unwrap();
+        let saved = fs::read_to_string(at).unwrap();
+        let saved: Vec<String> = serde_json::from_str(&saved).unwrap();
+        assert_eq!(saved, ["event-1", "event-2"]);
+    }
+}
+
 /// Every other command the front page prints for a bot is one that works:
 /// the lines for other questions make their bots, and the "come back" table
 /// answers for the bot from the steps.

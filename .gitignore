@@ -5,3 +5,4 @@ target/
 .env*
 /vendor/
 __pycache__/
+/examples/offline-alert-starter-v1/out/
