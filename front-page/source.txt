@@ -12,6 +12,12 @@ Bot Core is a free Rust program for building prediction-market bots. Give it a r
 
 AI assistants should read [LIMITS.md](LIMITS.md) before planning a bot.
 
+## Three alerts. Four arrivals.
+
+In our December 12 test, the receiver got the third alert and its reply went missing. When the Python price alert restarted, it sent the same ID again. The receiver counted it twice.
+
+[See the restart test](https://sloppystakes.co/edge/tested/runs/run-2026-12-12-local-persistent-1), then [try the offline example]({{address}}/tree/main/examples/offline-alert-starter-v1). At step 7, the receiver saves an event. At step 8, the same ID comes back. Check the saved records. There’s still one entry for that event.
+
 ## Pick your way in
 
 | What you want | Where to start |
