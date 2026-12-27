@@ -586,6 +586,8 @@ In this saved example, did the fictional North Pier Festival report exactly 10 a
 
 [Start here](START-HERE.md) runs the example in about two minutes. For a bot you name yourself, you decide which reports arrived in time.
 
+[See what changes when a report arrives late](https://sloppystakes.co/kits/market-replay/try)
+
 ## Read more
 
 - [Start here](START-HERE.md) opens saved answers and tries a change.
@@ -593,9 +595,12 @@ In this saved example, did the fictional North Pier Festival report exactly 10 a
 - [Create a watch](AUTHORING.md) for reports that arrive over time.
 - [Reference](docs/REFERENCE.md) covers every other command.
 - [Build from source](docs/BUILD.md) makes your own copy of the program.
+- [How markets resolve](https://sloppystakes.co/learn/how-markets-resolve): Who decides the result, from which source, and when.
+- [Comparing two contracts](https://sloppystakes.co/learn/comparing-two-contracts): When two markets are, and are not, the same bet.
+- [Prediction market bot tools and costs](https://sloppystakes.co/learn/prediction-market-bot-tools-and-costs): See what runs on your computer for free and when a hosted service could help.
 
 Bot Core is free. If it helped you build or check a bot, you can [support Sloppy Stakes](https://sloppystakes.co/support) with a one-time payment.
 
 ## Licence
 
-Use, change and share Bot Core under the [Apache License 2.0](LICENSE). The names Sloppy Stakes and Bot Core and the owl are separate. See [TRADEMARKS.md](TRADEMARKS.md).
+Use, change and share Bot Core under the [Apache License 2.0](LICENSE). The names [Sloppy Stakes](https://sloppystakes.co/) and Bot Core and the owl are separate. See [TRADEMARKS.md](TRADEMARKS.md).
