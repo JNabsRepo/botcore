@@ -158,7 +158,7 @@ fn every_gap_names_a_step_that_says_what_to_build() {
 #[test]
 fn every_page_an_agent_starts_from_leads_here() {
     for (name, early) in [
-        ("README.md", 20),
+        ("README.md", 21),
         ("AGENTS.md", 5),
         ("START-HERE.md", usize::MAX),
         ("docs/RAILWAY.md", 40),

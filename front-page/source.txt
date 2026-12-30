@@ -1,20 +1,28 @@
-# Sloppy Stakes Bot Core
+# Bot Core checks reported numbers against a contract’s rule
 
-**Did Maple Hollow get at least 5 inches of snow on Friday?** In this made-up example, a neighbor says 8. Your rule calls for the town office’s final report. Bot Core says **WAIT**. The office reports 6. Now it says **YES** and shows why the neighbor’s 8 didn’t count.
+Which source does a Kalshi or Polymarket contract name, and what number would settle it as Yes? Enter those terms in Bot Core, then add the numbers each source reports.
 
-Bot Core is a free Rust program for building prediction-market bots. Give it a rule and your reports. It answers YES, NO, WAIT or REVIEW. It never trades. You don’t need an account or any coding experience. You must be at least 18. See the [Sloppy Stakes Terms](https://sloppystakes.co/terms).
+A bot here is a rule you save. Each time you enter a figure, Bot Core shows which reports counted, which it set aside, and why. It can’t fetch or verify the numbers, send alerts, or place orders.
+
+**Did Maple Hollow get at least 5 inches of snow on Friday?**
+
+In this fictional town, the rule calls for the town office’s final snowfall figure. A neighbor reports 8 inches. Bot Core says **WAIT**. The office reports 6, so the answer is **YES**.
+
+If the office also reports 4 inches as final, the two reports conflict. Bot Core says **REVIEW**. If the office confirms that 4 replaces 6, mark the second report as a correction. Now the total is below 5 inches, so the answer changes to **NO**.
+
+Bot Core is free and open source, written in Rust under the Apache License 2.0. Use it in a browser or download it for Windows, Mac, or Linux. You don’t need an account, a key, or coding experience. You must be at least 18. See the [Sloppy Stakes Terms](https://sloppystakes.co/terms).
 
 **[Try the snow example in your browser](https://sloppystakes.co/edge/bot-core/try)** · [Already downloaded it? Make your first bot](#make-your-first-bot)
 
 **[Download Bot Core free (ZIP)]({{address}}/archive/refs/heads/main.zip)** · [Windows](#set-it-up-on-windows) · [Linux or Mac](#set-it-up-on-linux-or-a-mac)
 
-**Coming from the browser?** Press **Copy this bot** on the browser page. Save the lines in a note. After setup, run them in order in the program folder. On Windows, replace `./botcore` with `.\botcore.exe`. A pack needs the free download on your own computer. The browser page can’t open packs.
+**Coming from the browser?** Press **Copy this bot** and save the lines in a note. After setup, run them in order in the program folder. On Windows, replace `./botcore` with `.\botcore.exe`. Optional paid packs require the download.
 
 AI assistants should read [LIMITS.md](LIMITS.md) before planning a bot.
 
-## Three alerts. Four arrivals.
+**Why a separate Python program sent the same alert twice**
 
-In our December 12 test, the receiver got the third alert and its reply went missing. When the Python price alert restarted, it sent the same ID again. The receiver counted it twice.
+In our Dec. 12 test, a Python program sent three price alerts. The third alert arrived, but the reply confirming delivery never made it back. When the program restarted, it sent the same alert again. The receiver counted it twice.
 
 [See the restart test](https://sloppystakes.co/edge/tested/runs/run-2026-12-12-local-persistent-1), then [try the offline example]({{address}}/tree/main/examples/offline-alert-starter-v1). At step 7, the receiver saves an event. At step 8, the same ID comes back. Check the saved records. There’s still one entry for that event.
 
